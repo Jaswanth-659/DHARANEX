@@ -114,22 +114,47 @@ Deferred to Phase 4. Tracked for architectural alignment.
 
 ## Traceability
 
-Initial mapping of v1 requirements to Phase 1 roadmap phases:
+Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ID-01, ID-02, PROV-01, PROV-02, PROV-03 | Phase 1 | Pending |
-| REG-01, REG-02, REG-03, ADAPT-01, ADAPT-02, ADAPT-03 | Phase 1 | Pending |
-| VAULT-01, VAULT-02, VAULT-03 | Phase 1 | Pending |
-| SCHEMA-01, SCHEMA-02, PARSE-01, PARSE-02, OCR-01 | Phase 1 | Pending |
-| TEMP-01, TEMP-02, TEMP-03, TEMP-04 | Phase 1 | Pending |
-| GRAPH-01, GRAPH-02, CITE-01, CITE-02 | Phase 1 | Pending |
-| STORE-01, STORE-02, SEARCH-01 | Phase 1 | Pending |
-| AIR-01, SLICE-01, SLICE-02 | Phase 1 | Pending |
+| ID-01 | Phase 1 | Pending |
+| ID-02 | Phase 1 | Pending |
+| PROV-01 | Phase 1 | Pending |
+| PROV-02 | Phase 1 | Pending |
+| PROV-03 | Phase 1 | Pending |
+| VAULT-01 | Phase 1 | Pending |
+| VAULT-02 | Phase 1 | Pending |
+| VAULT-03 | Phase 1 | Pending |
+| AIR-01 | Phase 1 | Pending |
+| REG-01 | Phase 2 | Pending |
+| REG-02 | Phase 2 | Pending |
+| REG-03 | Phase 2 | Pending |
+| ADAPT-01 | Phase 2 | Pending |
+| ADAPT-02 | Phase 2 | Pending |
+| ADAPT-03 | Phase 2 | Pending |
+| SCHEMA-01 | Phase 3 | Pending |
+| SCHEMA-02 | Phase 3 | Pending |
+| PARSE-01 | Phase 3 | Pending |
+| PARSE-02 | Phase 3 | Pending |
+| OCR-01 | Phase 3 | Pending |
+| TEMP-01 | Phase 4 | Pending |
+| TEMP-02 | Phase 4 | Pending |
+| TEMP-03 | Phase 4 | Pending |
+| TEMP-04 | Phase 4 | Pending |
+| GRAPH-01 | Phase 5 | Pending |
+| GRAPH-02 | Phase 5 | Pending |
+| CITE-01 | Phase 5 | Pending |
+| CITE-02 | Phase 5 | Pending |
+| STORE-01 | Phase 5 | Pending |
+| STORE-02 | Phase 5 | Pending |
+| SEARCH-01 | Phase 5 | Pending |
+| SLICE-01 | Phase 6 | Pending |
+| SLICE-02 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 26 total
-- Mapped to Phase 1: 26
+- Mapped to phases: 26
 - Unmapped: 0 ✓
 
 ---
