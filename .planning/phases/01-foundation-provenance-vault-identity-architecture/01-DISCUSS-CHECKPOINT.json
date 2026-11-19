@@ -1,0 +1,60 @@
+{
+  "phase": "1",
+  "phase_name": "Foundation, Provenance Vault & Identity Architecture",
+  "timestamp": "2026-11-18T20:27:30+05:30",
+  "areas_completed": [
+    "Entity & Document Identity Scheme"
+  ],
+  "areas_remaining": [
+    "Vault Directory Layout & Sidecar Metadata",
+    "Air-Gap Quarantine & Socket Verification",
+    "Integrity vs Authenticity vs Authority State Machine"
+  ],
+  "decisions": {
+    "Entity & Document Identity Scheme": [
+      {
+        "question": "How should canonical legal entity and document identifiers be structured?",
+        "answer": "Hybrid Model — Canonical URN as human-facing identity + derived deterministic SHA-256 / UUIDv5 as primary database key",
+        "options_presented": [
+          "Structured URN Scheme (e.g. `dhnx:in:court:sci:2024:insc:123` / `dhnx:in:act:central:1996:26:s34`)",
+          "Deterministic UUIDv5 Namespace",
+          "Hybrid Model — Canonical URN as human-facing identity + derived deterministic SHA-256 / UUIDv5 as primary database key"
+        ]
+      },
+      {
+        "question": "How should multiple co-existing citations for the same document (Neutral Citation, AIR, SCC, SCR, CNR) be harmonized?",
+        "answer": "Neutral Citation / CNR as Primary URN + Citation Aliases Table — Official Neutral Citation (e.g. 2024 INSC 123) or CNR is preferred for the primary URN; all alternate reporter citations (SCC, AIR, SCR, SCR Diary No) are recorded in an indexed citation_aliases table pointing to the primary entity ID",
+        "options_presented": [
+          "Neutral Citation / CNR as Primary URN + Citation Aliases Table",
+          "Abstract Judgment Entity with 1:N Citation Objects",
+          "Bidirectional Equivalence Graph Edges"
+        ]
+      },
+      {
+        "question": "What granularity should the canonical identity system support for citations and graph edges?",
+        "answer": "Two-Tier with Fragment Identifiers — Canonical URN for Document & Section (`dhnx:in:judgment:sci:2024:insc:123` and `dhnx:in:act:central:1996:26:s34`), with standard fragment identifiers for paragraphs (`...#p45`) and clauses (`...#cl_a`)",
+        "options_presented": [
+          "Two-Tier with Fragment Identifiers",
+          "Deep Hierarchical URNs",
+          "Document-Level URNs Only"
+        ]
+      },
+      {
+        "question": "How should ambiguous, legacy, or colliding citations be disambiguated in the canonical identity generator?",
+        "answer": "Composite Identity — Never use citation alone for identity; always enforce composite tuples (court, case_type, case_number, year) under the hood",
+        "options_presented": [
+          "Deterministic Disambiguation Suffix",
+          "Strict Pipeline Rejection / Quarantine",
+          "Composite Identity — Never use citation alone for identity; always enforce composite tuples (court, case_type, case_number, year) under the hood"
+        ]
+      }
+    ]
+  },
+  "deferred_ideas": [],
+  "canonical_refs": [
+    ".planning/PROJECT.md",
+    ".planning/REQUIREMENTS.md",
+    ".planning/ROADMAP.md",
+    ".planning/research/SUMMARY.md"
+  ]
+}

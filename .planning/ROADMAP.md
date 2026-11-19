@@ -7,6 +7,7 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 ## Phases
 
 **Phase Numbering:**
+
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
@@ -22,106 +23,137 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 ## Phase Details
 
 ### Phase 1: Foundation, Provenance Vault & Identity Architecture
+
 **Goal:** Establish canonical entity identity standards, content-addressed cryptographic document preservation, audit logging, and air-gapped network isolation guarantees.
 **Mode:** mvp
 **Depends on:** Nothing (first phase)
 **Requirements:** ID-01, ID-02, PROV-01, PROV-02, PROV-03, VAULT-01, VAULT-02, VAULT-03, AIR-01
 **Success Criteria** (what must be TRUE):
+
   1. System generates deterministic, stable canonical identifiers for all legal entities, courts, benches, acts, sections, and judgments.
   2. Raw documents stored in the local vault are content-addressed by SHA-256 hash with accompanying `.meta.json` sidecar files containing acquisition metadata.
   3. Automated vault integrity audit successfully verifies all stored files against SHA-256 hashes and detects file tampering or bitrot.
   4. Schemas explicitly differentiate cryptographic file integrity from official legal authenticity and precedential authority.
   5. Automated air-gap socket tests prove zero unauthorized outbound network connections occur during offline operations.
+
 **Plans**: 3 plans
 
 Plans:
+**Wave 1**
+
 - [ ] 01-01: Canonical legal identity, Indian citation normalization, and entity ID generators.
+
+**Wave 2** *(blocked on Wave 1 completion)*
+
 - [ ] 01-02: Content-addressed local filesystem vault, sidecar metadata, and SHA-256 integrity audit engine.
+
+**Wave 3** *(blocked on Wave 2 completion)*
+
 - [ ] 01-03: Provenance schemas, air-gap network quarantine enforcement, and automated socket verification tests.
 
 ### Phase 2: National Source Registry & Extensible Adapter Framework
+
 **Goal:** Build the nationwide legal source registry covering the Union, all 28 States, and 8 UTs with coverage gap tracking, and implement the common Collector adapter framework.
 **Mode:** mvp
 **Depends on:** Phase 1
 **Requirements:** REG-01, REG-02, REG-03, ADAPT-01, ADAPT-02, ADAPT-03
 **Success Criteria** (what must be TRUE):
+
   1. Registry catalogs legal sources across the Union, all 28 States, and 8 UTs (Supreme Court, 25 High Courts with benches, district courts, tribunals, India Code, and state gazettes).
   2. Any inaccessible, rate-limited, or blocked legal source is explicitly classified and recorded as a `COVERAGE_GAP` record rather than silent omission.
   3. Extensible, jurisdiction-independent `Collector` and `Parser` interfaces allow adding new courts or gazettes without modifying core ingestion logic.
   4. Acquisition client executes polite HTTP/2 requests with configurable rate-limiting, exponential backoff, and strict timeout handling.
   5. Initial primary source adapters for Supreme Court (e-SCR) and Central Legislation (India Code) can successfully query and stage documents.
+
 **Plans**: 3 plans
 
 Plans:
+
 - [ ] 02-01: National Legal Source Registry data models, seed registry (28 states, 8 UTs, SCI, 25 HCs), and coverage gap tracking.
 - [ ] 02-02: Extensible Base Collector interface, polite HTTPX client with rate limiting and exponential backoff.
 - [ ] 02-03: Primary source connectors for Supreme Court (e-SCR) and Central Legislation (India Code).
 
 ### Phase 3: Canonical Document Modeling & Extraction Engine
+
 **Goal:** Implement canonical Pydantic schemas, paragraph-level segmentation, digital PDF extraction, HTML/Act parsing, and offline Tesseract OCR fallback.
 **Mode:** mvp
 **Depends on:** Phase 2
 **Requirements:** SCHEMA-01, SCHEMA-02, PARSE-01, PARSE-02, OCR-01
 **Success Criteria** (what must be TRUE):
+
   1. Canonical schemas strictly separate raw document metadata, extracted structured content, and verified legal relationships.
   2. Document extractor segments legal texts at the paragraph level, preserving paragraph numbering, headings, and verbatim quotations.
   3. Digital PDF parser extracts coram, case numbers, counsel, dates, and text from Supreme Court and High Court judgments using `pdfplumber`.
   4. Legislative parser extracts acts, sections, sub-sections, schedules, and amendment footnotes from India Code HTML and PDF sources.
   5. Automated offline Tesseract OCR fallback extracts text from scanned or non-searchable legal PDFs with Indian language support.
+
 **Plans**: 3 plans
 
 Plans:
+
 - [ ] 03-01: Canonical Pydantic schemas for judgments, statutes, and paragraph-level segmentation models.
 - [ ] 03-02: Digital PDF judgment extractor (`pdfplumber`) and India Code HTML/XML legislative parser.
 - [ ] 03-03: Offline Tesseract OCR fallback engine with image pre-processing and language model routing.
 
 ### Phase 4: Temporal Legislation & Amendment Engine
+
 **Goal:** Implement point-in-time statutory versioning trees, tracking assent dates, official gazette notifications, amendment operations (insertions/repeals), and temporal date reconstruction.
 **Mode:** mvp
 **Depends on:** Phase 3
 **Requirements:** TEMP-01, TEMP-02, TEMP-03, TEMP-04
 **Success Criteria** (what must be TRUE):
+
   1. System models statutory provisions as version trees with explicit temporal validity date ranges (`valid_from`, `valid_to`).
   2. System records legislative milestones: presidential/gubernatorial assent date, official gazette publication date, and specific section enforcement dates.
   3. System models discrete amendment operations (insertions, substitutions, omissions, repeals, saving clauses) linked to Amending Acts.
   4. Point-in-time resolver reconstructs the exact statutory text of any section as it stood on any arbitrary historical date.
+
 **Plans**: 2 plans
 
 Plans:
+
 - [ ] 04-01: Temporal statutory data models, legislative event tracking, and amendment operation primitives.
 - [ ] 04-02: Point-in-time statutory resolution engine and temporal text reconstruction with validation tests.
 
 ### Phase 5: Typed Knowledge Graph & Offline Lexical Search
+
 **Goal:** Implement embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
 **Mode:** mvp
 **Depends on:** Phase 4
 **Requirements:** GRAPH-01, GRAPH-02, CITE-01, CITE-02, STORE-01, STORE-02, SEARCH-01
 **Success Criteria** (what must be TRUE):
+
   1. Embedded SQLite database (`dharanex.db`) operates in WAL mode with zero background daemon overhead.
   2. Typed node and edge tables represent courts, judges, judgments, acts, sections, and amendment operations.
   3. Bounded recursive CTE queries (`WITH RECURSIVE`) trace citation networks, precedent trees, and statutory amendment lineages in sub-10ms queries.
   4. Citation resolver extracts statutory/case citations from judgment text and assigns judicial treatment types (`AFFIRMED`, `DISTINGUISHED`, `OVERRULED`).
   5. SQLite FTS5 index provides instantaneous offline full-text search with BM25 relevance ranking across judgments and statutes.
+
 **Plans**: 3 plans
 
 Plans:
+
 - [ ] 05-01: SQLite WAL storage engine, migrations, and repository pattern interfaces.
 - [ ] 05-02: Typed knowledge graph schema and bounded recursive CTE query engine.
 - [ ] 05-03: Citation extractor with judicial treatment modeling and SQLite FTS5 BM25 full-text search.
 
 ### Phase 6: End-to-End Vertical Slice & Acceptance Verification
+
 **Goal:** Validate the complete pipeline by acquiring, preserving, extracting, versioning, indexing, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
 **Mode:** mvp
 **Depends on:** Phase 5
 **Requirements:** SLICE-01, SLICE-02
 **Success Criteria** (what must be TRUE):
+
   1. End-to-end pipeline demonstrates acquisition/import, vault preservation, text extraction, validation, and SQLite indexing of a real Supreme Court judgment (e-SCR).
   2. End-to-end pipeline demonstrates acquisition/import, vault preservation, text extraction, validation, amendment versioning, and SQLite indexing of a representative Central Act (India Code) with amendment history.
   3. User can execute an offline search finding the judgment and act, traverse the knowledge graph to citations, and reconstruct statutory text on historical dates.
   4. Automated test suite runs entirely offline on Windows 11 with 100% pass rate and measurable acceptance criteria.
+
 **Plans**: 2 plans
 
 Plans:
+
 - [ ] 06-01: Real Supreme Court judgment (e-SCR) vertical slice ingestion, preservation, extraction, and graph validation.
 - [ ] 06-02: Central Act (India Code) vertical slice ingestion, amendment version tree reconstruction, FTS5 search, and end-to-end acceptance test suite.
 
