@@ -2,22 +2,23 @@
 
 **Gathered:** 2026-11-19  
 **Status:** Ready for planning  
+**Last Revised:** 2026-11-19 (Architectural Corrections Applied)
 
 <domain>
 ## Phase Boundary
 
-Phase 1 establishes the production-quality core data architecture, stable legal identity system, content-addressed cryptographic raw document vault, immutable provenance tracking, and air-gapped network boundary enforcement with automated tests. This is a foundational vertical slice that underpins all downstream legal intelligence, statutory parsing, and knowledge graph construction.
+Phase 1 establishes the production-quality core data architecture, stable legal identity system, content-addressed cryptographic raw document vault, immutable acquisition provenance tracking, and air-gapped network boundary enforcement with automated tests. This is a foundational vertical slice that underpins all downstream legal intelligence, statutory parsing, and knowledge graph construction.
 
 Requirements covered:
 - **ID-01**: Deterministic, stable canonical identifiers for legal entities across Indian jurisdictions.
 - **ID-02**: Normalization and linking of disparate Indian citation systems (Neutral Citation, CNR, AIR, SCC, SCR).
 - **PROV-01**: SHA-256 cryptographic checksum computation and verification for raw document integrity.
-- **PROV-02**: Immutable provenance records (source URL, acquisition timestamp, collector version, licensing metadata).
-- **PROV-03**: Explicit distinction between file integrity, official legal authenticity, and precedential authority.
+- **PROV-02**: Immutable acquisition provenance records (source URL, acquisition timestamp, collector version, licensing metadata, verification evidence).
+- **PROV-03**: Explicit separation between file integrity, source classification, digital authenticity, and relational judicial treatment.
 - **VAULT-01**: Content-addressed local filesystem vault organized by jurisdiction, document type, year, and SHA-256 prefix.
-- **VAULT-02**: Metadata sidecar files (`.meta.json`) stored alongside raw artifacts.
-- **VAULT-03**: Automated vault integrity audit engine verifying files against hashes to detect corruption or tampering.
-- **AIR-01**: Strict architectural quarantine enforcing zero outbound network connections during offline operations with automated socket verification tests.
+- **VAULT-02**: Metadata sidecar files (`.meta.json`) stored alongside raw artifacts as reproducible exports.
+- **VAULT-03**: Automated vault integrity audit engine verifying files against hashes and SQLite canonical authority to detect corruption, bitrot, or discrepancy.
+- **AIR-01**: Strict architectural quarantine enforcing zero outbound network connections during offline operations with automated socket and DNS verification tests.
 
 </domain>
 
@@ -25,39 +26,47 @@ Requirements covered:
 ## Implementation Decisions
 
 ### 1. Canonical Legal Entity & Document Identity Scheme
-- **D-01 (Hybrid Model)**: Use a human-readable, self-describing Canonical URN as human-facing identity (e.g. `dhnx:in:court:sci:2024:insc:123`, `dhnx:in:act:central:1996:26:s34`) paired with a derived deterministic UUIDv5 (or truncated SHA-256) as the primary database key and graph node key.
-- **D-02 (Citation Aliases Table)**: Official Neutral Citations (e.g. `2024 INSC 123`) or e-Courts CNR numbers serve as the primary URN anchor. All alternate reporter citations (SCC, AIR, SCR, SCR Diary No) are recorded in an indexed `citation_aliases` table mapping to the primary entity ID, keeping aliases cleanly decoupled from canonical entity records.
-- **D-03 (Two-Tier Granularity)**: Canonical URNs are assigned at Document and Section level (`dhnx:in:judgment:sci:2024:insc:123` and `dhnx:in:act:central:1996:26:s34`), with standard fragment identifiers for paragraphs (`...#p45`) and clauses (`...#cl_a`).
-- **D-04 (Composite Grounding & Quarantine)**: Identity resolution never relies on citations alone. Ground truth is anchored by composite tuples `(court, case_type, case_number, year)` under the hood. Ambiguous, conflicting, or unassigned legacy citations are routed to an explicit quarantine queue (`quarantine_records`) rather than corrupting canonical identity tables.
+- **D-01 (Internal Canonical Identity vs External Aliases)**:
+  - Canonical identity must derive from a stable, normalized **internal legal identity key**, NOT solely from an external neutral citation, CNR, or reporter string.
+  - Neutral citations, e-Courts CNRs, AIR, SCC, and SCR numbers are external identifiers and aliases.
+  - A CNR identifies a court case record, NOT a specific judgment (a single case often yields multiple interim orders, bail decisions, and final judgments).
+  - Individual judicial decisions and orders within a case are independently identifiable by including court, case identifier, decision date, decision/order type, and sub-ordinal index (e.g., `dhnx:in:decision:sci:2024:ca_1234_2020:order:2024-01-15:1`).
+  - Internal deterministic UUIDv5 is derived from the normalized internal legal identity key using the fixed DHARANEX namespace.
+- **D-02 (Scoped Citation Aliases & Conflict Preservation)**:
+  - External citations are mapped to canonical decisions via an indexed `citation_aliases` table.
+  - Remove global uniqueness on `citation_normalized`. Uniqueness is scoped to `(jurisdiction, citation_type, citation_normalized, decision_id)` to preserve historical conflicts, conflicting reporter pagination, corrections, and multiple aliases without silent overwrites.
+  - Always store the raw original citation string alongside the normalized form.
+- **D-03 (Two-Tier Granularity)**: Canonical URNs are assigned at Decision/Statute/Section container level, with standard URI fragment identifiers for paragraphs (`...#p45`) and clauses (`...#cl_a`).
+- **D-04 (Composite Grounding & Quarantine)**: Composite case tuples `(court, case_type, case_number, year)` serve as grounding evidence, not guaranteed unique judgment IDs. Ambiguous, conflicting, or unassigned citations are routed to an explicit quarantine queue (`quarantine_records`) with structured reason codes.
 
-### 2. Local Raw Vault & Sidecar Metadata
-- **D-05 (Hybrid Hierarchical Layout)**: Store raw documents in a structured, content-addressed hierarchy:  
-  `data/vault/{jurisdiction}/{doc_type}/{year}/{sha256[:2]}/{sha256}.{ext}`  
-  (e.g., `data/vault/in-sci/judgment/2024/a3/a3f4e8b1...pdf`). This provides directory balance on Windows filesystems, partition isolation per court/state, and easy backup/inspection.
-- **D-06 (Sidecar Metadata Schema)**: Every raw vault file is paired with an immutable `.meta.json` sidecar capturing:
-  - `sha256`: Hexadecimal content digest.
-  - `file_size_bytes`: Integer byte count.
-  - `mime_type`: e.g. `application/pdf`, `text/html`.
-  - `acquisition_timestamp`: ISO 8601 UTC string.
-  - `source_url`: Canonical source URL where document was acquired.
-  - `collector_version`: Semantic version string of the collector.
-  - `collection_method`: e.g. `DIRECT_DOWNLOAD`, `API_STREAM`, `MANUAL_IMPORT`.
-  - `access_condition`: Licensing or public access terms.
-- **D-07 (Automated Vault Audit)**: Provide an offline verification CLI/utility that streams through all vault directories, re-calculates SHA-256 digests, compares against sidecars and SQLite records, and outputs a structured integrity audit report with any detected corruptions, bitrot, or missing sidecars.
+### 2. Local Raw Vault & Sidecar Authority
+- **D-05 (Content Objects Separated from Acquisition Records)**:
+  - Separate physical content objects (`content_objects` keyed by SHA-256) from acquisition events (`acquisition_records`). Multiple acquisition attempts or sources for identical file bytes are preserved without discarding acquisition provenance.
+  - Physical layout: `data/vault/{jurisdiction}/{doc_type}/{year}/{sha256[:2]}/{sha256}.{ext}`.
+- **D-06 (Sidecars as Reproducible Exports)**:
+  - SQLite is the single canonical metadata authority.
+  - Sidecars (`.meta.json`) are reproducible metadata exports providing vault self-description, NOT competing authorities.
+  - Sidecars capture SHA-256, byte count, MIME type, acquisition timestamp, canonical URL, collector version, collection method, structured licensing/reuse metadata, and digital signature status.
+- **D-07 (Automated Vault & Database Audit)**: Provide an offline verification CLI/utility that streams through vault files, re-calculates SHA-256 digests, and cross-checks filesystem artifacts against SQLite canonical records. Any discrepancy is flagged and reported, never silently overwritten.
 
 ### 3. Air-Gap Quarantine & Offline Verification
-- **D-08 (Network Module Quarantine)**: Network libraries (`httpx`, `urllib`, `requests`) are strictly quarantined inside the `dharanex.collectors` module. No other module (core, vault, schemas, parsers, storage, intelligence) is permitted to import or invoke networking code.
-- **D-09 (Socket Monkeypatching Tests)**: Implement automated pytest fixtures that intercept `socket.socket.connect` and `socket.create_connection`. Test suites for identity generation, vault ingestion, metadata persistence, and audit verification run with this fixture enabled, failing immediately if any socket connection is attempted.
-- **D-10 (Controlled Acquisition Boundary)**: Acquisition components run only when explicitly invoked with designated source URLs and polite rate-limits. All subsequent stages (vault storage, hashing, metadata writing, schema validation) operate 100% offline.
+- **D-08 (Network Module Quarantine)**: Network libraries (`httpx`, `urllib`, `requests`) are strictly quarantined inside `dharanex.collectors`. No downstream processing module is permitted to import or invoke networking code.
+- **D-09 (Socket & DNS Interception Tests)**: Implement automated pytest fixtures intercepting `socket.socket.connect`, `socket.create_connection`, `socket.getaddrinfo`, and `socket.gethostbyname` to verify that offline processing never triggers direct or indirect network calls.
+- **D-10 (Controlled Acquisition Boundary)**: Controlled online acquisition is explicitly permitted inside `dharanex.collectors`. All subsequent parsing, normalization, storage, and retrieval operate 100% offline. AST and socket interception are treated as testing safeguards, not an OS-level sandbox boundary.
 
-### 4. Integrity vs Authenticity vs Precedential Authority State Machine
-- **D-11 (Three-Layer Status Separation)**: The schema and metadata records enforce three distinct, non-conflated lifecycle dimensions:
-  1. *Physical Integrity*: `integrity_verified: bool` (verified solely via SHA-256 match against raw vault bytes).
-  2. *Source Authenticity*: `authenticity_tier: Enum` (`OFFICIAL_PRIMARY` for official court/India Code portals, `VERIFIED_PUBLIC_ARCHIVE` for verified open archives, `SECONDARY_DISCOVERY` for unverified mirrors). Includes optional digital signature verification timestamp.
-  3. *Precedential Authority*: `precedential_status: Enum` (`REPORTED_BINDING`, `PER_INCURIAM`, `OVERRULED`, `DISTINGUISHED`, `UNDER_REVIEW`). Precedential status is never inferred from file checksums or download success.
+### 4. Integrity, Authenticity & Precedential Authority Decoupling
+- **D-11 (Three-Layer Status Separation)**:
+  1. *Physical Integrity*: `integrity_verified: bool` (verified strictly via SHA-256 match against raw vault bytes).
+  2. *Source Classification*: `source_tier: Enum` (`OFFICIAL_PRIMARY`, `VERIFIED_PUBLIC_ARCHIVE`, `SECONDARY_DISCOVERY`). Source classification does not prove file authenticity.
+  3. *Digital Authenticity / Signature*: `signature_status: Enum` (`UNVERIFIED`, `VALID_DIGITAL_SIGNATURE`, `INVALID_SIGNATURE`, `NOT_APPLICABLE`), with verification timestamp and certificate metadata.
+  4. *Precedential Authority*: Authority is `UNASSESSED` / `UNKNOWN` in Phase 1 metadata. Authority is never inferred from source tier or file integrity.
+- **D-12 (Judicial Treatment as Relational Evidence)**:
+  - Remove `AFFIRMED`, `DISTINGUISHED`, `OVERRULED`, and `PER_INCURIAM` from document lifecycle status enums.
+  - Model judicial treatment as evidence-backed relationship records linking a source judgment to a target judgment, capturing specific paragraphs, treatment type, date, extraction method, and verification status.
 
-### 5. Storage Architecture
-- **D-12 (SQLite Canonical Authority)**: SQLite (`dharanex.db`) operating in WAL mode serves as the single canonical relational authority for document metadata, entity IDs, provenance records, and audit logs. Clean repository patterns abstract all database operations.
+### 5. Storage Architecture & Licensing
+- **D-13 (SQLite Canonical Authority)**: SQLite (`dharanex.db`) operating in WAL mode serves as the single canonical relational authority.
+- **D-14 (Structured Licensing & Reuse Metadata)**: Provenance records must capture licensing and reuse conditions (e.g. Open Government Data License - India, Court Public Domain, Crown/Government Copyright) and preserve immutable historical audit records.
 
 </decisions>
 
@@ -72,7 +81,7 @@ Requirements covered:
 - `.planning/research/SUMMARY.md` — Architectural patterns, stack decisions, and domain pitfall mitigations.
 - `.planning/research/STACK.md` — Recommended versions (Python 3.11, Pydantic 2.6+, SQLite 3.45+).
 - `.planning/research/ARCHITECTURE.md` — Vault layout, component boundaries, and directory layout.
-- `.planning/research/PITFALLS.md` — Pitfalls 1 (Integrity vs Authenticity), 5 (Memory bounds), 7 (Network leakage).
+- `.planning/research/PITFALLS.md` — Pitfalls 1 (Integrity vs Authenticity), 2 (Citations != Favorable Precedents), 5 (Memory bounds), 7 (Network leakage).
 
 </canonical_refs>
 
@@ -91,7 +100,7 @@ Requirements covered:
 
 - "We are building production-quality foundations through a vertical MVP, not a disposable prototype."
 - All identity generators and URN parsers must be bidirectional: `parse_urn(urn) -> EntityTuple` and `generate_urn(EntityTuple) -> urn`.
-- Test suite must run cleanly on Windows 11 with both forward and backward path separators handled robustly (`pathlib.Path`).
+- Test suite must run cleanly on Windows 11 with `pathlib.Path` handling both forward and backward slashes.
 - Vault operations must use atomic file writes (write to temporary file on same volume, then atomic rename) to prevent partial files during crashes.
 
 </specifics>
@@ -109,4 +118,4 @@ Requirements covered:
 ---
 
 *Phase: 1-Foundation, Provenance Vault & Identity Architecture*  
-*Context gathered: 2026-11-19*
+*Context gathered: 2026-11-19 (Revised)*
