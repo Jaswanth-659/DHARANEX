@@ -1,0 +1,370 @@
+"""DHARANEX SQLite Repositories.
+
+Provides typed persistence repositories for ContentObject, AcquisitionRecord,
+Decision, CitationAlias, JudicialTreatment, and Quarantine records.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from typing import Any, Dict, List, Optional
+from dharanex.core.citation import CitationAlias, CitationType, QuarantineReason, QuarantineRecord
+from dharanex.core.provenance import (
+    AcquisitionRecord,
+    ContentObjectRecord,
+    JudicialTreatmentRecord,
+    JudicialTreatmentType,
+    SignatureStatus,
+    SourceTier,
+)
+
+
+class ContentObjectRepository:
+    """Repository for physical content objects stored in the vault."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def upsert(self, record: ContentObjectRecord) -> None:
+        query = """
+        INSERT INTO content_objects (sha256, file_size_bytes, mime_type, vault_relative_path, integrity_verified_at, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(sha256) DO UPDATE SET
+            integrity_verified_at = excluded.integrity_verified_at;
+        """
+        self.conn.execute(
+            query,
+            (
+                record.sha256,
+                record.file_size_bytes,
+                record.mime_type,
+                record.vault_relative_path,
+                record.integrity_verified_at,
+                record.created_at,
+            ),
+        )
+
+    def get_by_sha256(self, sha256: str) -> Optional[ContentObjectRecord]:
+        cursor = self.conn.execute(
+            "SELECT sha256, file_size_bytes, mime_type, vault_relative_path, integrity_verified_at, created_at FROM content_objects WHERE sha256 = ?",
+            (sha256.lower(),),
+        )
+        row = cursor.fetchone()
+        if not row:
+            return None
+        return ContentObjectRecord(
+            sha256=row["sha256"],
+            file_size_bytes=row["file_size_bytes"],
+            mime_type=row["mime_type"],
+            vault_relative_path=row["vault_relative_path"],
+            integrity_verified_at=row["integrity_verified_at"],
+            created_at=row["created_at"],
+        )
+
+
+class AcquisitionRepository:
+    """Repository for acquisition provenance events."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(self, record: AcquisitionRecord) -> None:
+        query = """
+        INSERT INTO acquisition_records (
+            id, sha256, source_url, acquisition_timestamp, collector_name,
+            collector_version, collection_method, source_tier, http_status,
+            http_etag, http_last_modified, license_type, license_terms_url,
+            signature_status, signature_evidence, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        sig_ev_json = json.dumps(record.signature_evidence) if record.signature_evidence else None
+        self.conn.execute(
+            query,
+            (
+                record.id,
+                record.sha256.lower(),
+                record.source_url,
+                record.acquisition_timestamp,
+                record.collector_name,
+                record.collector_version,
+                record.collection_method,
+                record.source_tier.value,
+                record.http_status,
+                record.http_etag,
+                record.http_last_modified,
+                record.license_type,
+                record.license_terms_url,
+                record.signature_status.value,
+                sig_ev_json,
+                record.created_at,
+            ),
+        )
+
+    def get_by_sha256(self, sha256: str) -> List[AcquisitionRecord]:
+        cursor = self.conn.execute(
+            "SELECT * FROM acquisition_records WHERE sha256 = ? ORDER BY acquisition_timestamp DESC",
+            (sha256.lower(),),
+        )
+        records = []
+        for row in cursor.fetchall():
+            sig_ev = json.loads(row["signature_evidence"]) if row["signature_evidence"] else None
+            records.append(
+                AcquisitionRecord(
+                    id=row["id"],
+                    sha256=row["sha256"],
+                    source_url=row["source_url"],
+                    acquisition_timestamp=row["acquisition_timestamp"],
+                    collector_name=row["collector_name"],
+                    collector_version=row["collector_version"],
+                    collection_method=row["collection_method"],
+                    source_tier=SourceTier(row["source_tier"]),
+                    http_status=row["http_status"],
+                    http_etag=row["http_etag"],
+                    http_last_modified=row["http_last_modified"],
+                    license_type=row["license_type"],
+                    license_terms_url=row["license_terms_url"],
+                    signature_status=SignatureStatus(row["signature_status"]),
+                    signature_evidence=sig_ev,
+                    created_at=row["created_at"],
+                )
+            )
+        return records
+
+
+class DecisionRepository:
+    """Repository for judicial decisions and orders."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(
+        self,
+        id: str,
+        canonical_urn: str,
+        court: str,
+        doc_type: str,
+        year: int,
+        case_slug: str,
+        decision_date: str,
+        decision_type: str,
+        ordinal: int = 1,
+        sha256: Optional[str] = None,
+        authority_status: str = "UNASSESSED",
+    ) -> None:
+        query = """
+        INSERT INTO decisions (
+            id, canonical_urn, court, doc_type, year, case_slug,
+            decision_date, decision_type, ordinal, sha256, authority_status, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        """
+        self.conn.execute(
+            query,
+            (
+                id,
+                canonical_urn,
+                court,
+                doc_type,
+                year,
+                case_slug,
+                decision_date,
+                decision_type,
+                ordinal,
+                sha256.lower() if sha256 else None,
+                authority_status,
+            ),
+        )
+
+    def get_by_id(self, id: str) -> Optional[sqlite3.Row]:
+        cursor = self.conn.execute("SELECT * FROM decisions WHERE id = ?", (id,))
+        return cursor.fetchone()
+
+    def get_by_urn(self, canonical_urn: str) -> Optional[sqlite3.Row]:
+        cursor = self.conn.execute("SELECT * FROM decisions WHERE canonical_urn = ?", (canonical_urn,))
+        return cursor.fetchone()
+
+
+class CitationAliasRepository:
+    """Repository for scoped citation aliases per D-02."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(self, alias: CitationAlias) -> None:
+        query = """
+        INSERT INTO citation_aliases (
+            id, decision_id, jurisdiction, citation_type,
+            citation_raw, citation_normalized, is_primary_external_id,
+            source_attribution, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        self.conn.execute(
+            query,
+            (
+                alias.id,
+                alias.decision_id,
+                alias.jurisdiction.lower(),
+                alias.citation_type.value,
+                alias.citation_raw,
+                alias.citation_normalized,
+                1 if alias.is_primary_external_id else 0,
+                alias.source_attribution,
+                alias.created_at,
+            ),
+        )
+
+    def get_by_decision(self, decision_id: str) -> List[CitationAlias]:
+        cursor = self.conn.execute("SELECT * FROM citation_aliases WHERE decision_id = ?", (decision_id,))
+        results = []
+        for row in cursor.fetchall():
+            results.append(
+                CitationAlias(
+                    id=row["id"],
+                    decision_id=row["decision_id"],
+                    jurisdiction=row["jurisdiction"],
+                    citation_type=CitationType(row["citation_type"]),
+                    citation_raw=row["citation_raw"],
+                    citation_normalized=row["citation_normalized"],
+                    is_primary_external_id=bool(row["is_primary_external_id"]),
+                    source_attribution=row["source_attribution"],
+                    created_at=row["created_at"],
+                )
+            )
+        return results
+
+    def get_by_citation(self, jurisdiction: str, citation_normalized: str) -> List[CitationAlias]:
+        cursor = self.conn.execute(
+            "SELECT * FROM citation_aliases WHERE jurisdiction = ? AND citation_normalized = ?",
+            (jurisdiction.lower(), citation_normalized.upper()),
+        )
+        results = []
+        for row in cursor.fetchall():
+            results.append(
+                CitationAlias(
+                    id=row["id"],
+                    decision_id=row["decision_id"],
+                    jurisdiction=row["jurisdiction"],
+                    citation_type=CitationType(row["citation_type"]),
+                    citation_raw=row["citation_raw"],
+                    citation_normalized=row["citation_normalized"],
+                    is_primary_external_id=bool(row["is_primary_external_id"]),
+                    source_attribution=row["source_attribution"],
+                    created_at=row["created_at"],
+                )
+            )
+        return results
+
+
+class JudicialTreatmentRepository:
+    """Repository for evidence-backed judicial treatments per D-12."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(self, record: JudicialTreatmentRecord) -> None:
+        query = """
+        INSERT INTO judicial_treatments (
+            id, source_decision_id, target_decision_id, treatment_type,
+            source_paragraphs, treatment_date, extraction_method,
+            verification_status, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        self.conn.execute(
+            query,
+            (
+                record.id,
+                record.source_decision_id,
+                record.target_decision_id,
+                record.treatment_type.value,
+                record.source_paragraphs,
+                record.treatment_date,
+                record.extraction_method,
+                record.verification_status,
+                record.notes,
+                record.created_at,
+            ),
+        )
+
+    def get_treatments_for_target(self, target_decision_id: str) -> List[JudicialTreatmentRecord]:
+        cursor = self.conn.execute(
+            "SELECT * FROM judicial_treatments WHERE target_decision_id = ? ORDER BY treatment_date DESC",
+            (target_decision_id,),
+        )
+        results = []
+        for row in cursor.fetchall():
+            results.append(
+                JudicialTreatmentRecord(
+                    id=row["id"],
+                    source_decision_id=row["source_decision_id"],
+                    target_decision_id=row["target_decision_id"],
+                    treatment_type=JudicialTreatmentType(row["treatment_type"]),
+                    source_paragraphs=row["source_paragraphs"],
+                    treatment_date=row["treatment_date"],
+                    extraction_method=row["extraction_method"],
+                    verification_status=row["verification_status"],
+                    notes=row["notes"],
+                    created_at=row["created_at"],
+                )
+            )
+        return results
+
+    def get_treatments_by_source(self, source_decision_id: str) -> List[JudicialTreatmentRecord]:
+        cursor = self.conn.execute(
+            "SELECT * FROM judicial_treatments WHERE source_decision_id = ? ORDER BY treatment_date DESC",
+            (source_decision_id,),
+        )
+        results = []
+        for row in cursor.fetchall():
+            results.append(
+                JudicialTreatmentRecord(
+                    id=row["id"],
+                    source_decision_id=row["source_decision_id"],
+                    target_decision_id=row["target_decision_id"],
+                    treatment_type=JudicialTreatmentType(row["treatment_type"]),
+                    source_paragraphs=row["source_paragraphs"],
+                    treatment_date=row["treatment_date"],
+                    extraction_method=row["extraction_method"],
+                    verification_status=row["verification_status"],
+                    notes=row["notes"],
+                    created_at=row["created_at"],
+                )
+            )
+        return results
+
+
+class QuarantineRepository:
+    """Repository for unresolvable or colliding records per D-04."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(self, record: QuarantineRecord) -> None:
+        query = """
+        INSERT INTO quarantine_records (id, raw_input, reason_code, detected_conflict, created_at)
+        VALUES (?, ?, ?, ?, ?)
+        """
+        self.conn.execute(
+            query,
+            (
+                record.id,
+                record.raw_input,
+                record.reason_code.value,
+                record.detected_conflict,
+                record.created_at,
+            ),
+        )
+
+    def get_all(self) -> List[QuarantineRecord]:
+        cursor = self.conn.execute("SELECT * FROM quarantine_records ORDER BY created_at DESC")
+        results = []
+        for row in cursor.fetchall():
+            results.append(
+                QuarantineRecord(
+                    id=row["id"],
+                    raw_input=row["raw_input"],
+                    reason_code=QuarantineReason(row["reason_code"]),
+                    detected_conflict=row["detected_conflict"],
+                    created_at=row["created_at"],
+                )
+            )
+        return results

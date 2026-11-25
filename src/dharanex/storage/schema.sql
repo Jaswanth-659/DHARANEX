@@ -1,0 +1,111 @@
+-- DHARANEX Canonical Relational Schema
+-- SQLite WAL mode authority per D-13
+
+PRAGMA foreign_keys = ON;
+
+-- 1. Physical Content Objects (deduplicated by SHA-256) per D-05
+CREATE TABLE IF NOT EXISTS content_objects (
+    sha256 TEXT PRIMARY KEY,
+    file_size_bytes INTEGER NOT NULL,
+    mime_type TEXT NOT NULL,
+    vault_relative_path TEXT NOT NULL,
+    integrity_verified_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+-- 2. Acquisition Provenance Records per D-05, D-06, and D-14
+CREATE TABLE IF NOT EXISTS acquisition_records (
+    id TEXT PRIMARY KEY,
+    sha256 TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    acquisition_timestamp TEXT NOT NULL,
+    collector_name TEXT NOT NULL,
+    collector_version TEXT NOT NULL,
+    collection_method TEXT NOT NULL,
+    source_tier TEXT NOT NULL,
+    http_status INTEGER,
+    http_etag TEXT,
+    http_last_modified TEXT,
+    license_type TEXT NOT NULL,
+    license_terms_url TEXT,
+    signature_status TEXT NOT NULL DEFAULT 'UNVERIFIED',
+    signature_evidence TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (sha256) REFERENCES content_objects(sha256)
+);
+
+-- 3. Judicial Decisions Container per D-01 and D-11
+CREATE TABLE IF NOT EXISTS decisions (
+    id TEXT PRIMARY KEY,
+    canonical_urn TEXT UNIQUE NOT NULL,
+    court TEXT NOT NULL,
+    doc_type TEXT NOT NULL,
+    year INTEGER NOT NULL,
+    case_slug TEXT NOT NULL,
+    decision_date TEXT NOT NULL,
+    decision_type TEXT NOT NULL,
+    ordinal INTEGER NOT NULL DEFAULT 1,
+    sha256 TEXT,
+    authority_status TEXT NOT NULL DEFAULT 'UNASSESSED',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (sha256) REFERENCES content_objects(sha256)
+);
+
+-- 4. Scoped Citation Aliases Table per D-02
+CREATE TABLE IF NOT EXISTS citation_aliases (
+    id TEXT PRIMARY KEY,
+    decision_id TEXT NOT NULL,
+    jurisdiction TEXT NOT NULL,
+    citation_type TEXT NOT NULL,
+    citation_raw TEXT NOT NULL,
+    citation_normalized TEXT NOT NULL,
+    is_primary_external_id INTEGER NOT NULL DEFAULT 0,
+    source_attribution TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (decision_id) REFERENCES decisions(id) ON DELETE CASCADE,
+    UNIQUE (jurisdiction, citation_type, citation_normalized, decision_id)
+);
+
+-- 5. Evidence-Backed Judicial Treatments per D-12
+CREATE TABLE IF NOT EXISTS judicial_treatments (
+    id TEXT PRIMARY KEY,
+    source_decision_id TEXT NOT NULL,
+    target_decision_id TEXT NOT NULL,
+    treatment_type TEXT NOT NULL,
+    source_paragraphs TEXT,
+    treatment_date TEXT NOT NULL,
+    extraction_method TEXT NOT NULL,
+    verification_status TEXT NOT NULL,
+    notes TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (source_decision_id) REFERENCES decisions(id),
+    FOREIGN KEY (target_decision_id) REFERENCES decisions(id)
+);
+
+-- 6. Quarantine Queue for Ambiguous / Colliding Records per D-04
+CREATE TABLE IF NOT EXISTS quarantine_records (
+    id TEXT PRIMARY KEY,
+    raw_input TEXT NOT NULL,
+    reason_code TEXT NOT NULL,
+    detected_conflict TEXT,
+    created_at TEXT NOT NULL
+);
+
+-- 7. Immutable Audit Logs per D-07
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id TEXT PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    target_path TEXT NOT NULL,
+    status TEXT NOT NULL,
+    details TEXT,
+    timestamp TEXT NOT NULL
+);
+
+-- Indexes for high-performance lookup
+CREATE INDEX IF NOT EXISTS idx_acquisition_sha256 ON acquisition_records(sha256);
+CREATE INDEX IF NOT EXISTS idx_decisions_urn ON decisions(canonical_urn);
+CREATE INDEX IF NOT EXISTS idx_decisions_sha256 ON decisions(sha256);
+CREATE INDEX IF NOT EXISTS idx_citation_aliases_lookup ON citation_aliases(jurisdiction, citation_normalized);
+CREATE INDEX IF NOT EXISTS idx_citation_aliases_decision ON citation_aliases(decision_id);
+CREATE INDEX IF NOT EXISTS idx_treatments_target ON judicial_treatments(target_decision_id);
+CREATE INDEX IF NOT EXISTS idx_treatments_source ON judicial_treatments(source_decision_id);
