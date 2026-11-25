@@ -11,7 +11,7 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundation, Provenance Vault & Identity Architecture** - Core legal entity IDs, SHA-256 content-addressed vault, immutable audit logs, and air-gap network boundary tests.
+- [x] **Phase 1: Foundation, Provenance Vault & Identity Architecture** - Core legal entity IDs, SHA-256 content-addressed vault, immutable audit logs, and air-gap network boundary tests.
 - [ ] **Phase 2: National Source Registry & Extensible Adapter Framework** - Nationwide registry for 28 States, 8 UTs, Courts, and India Code, with coverage gap tracking and polite HTTPX collector framework.
 - [ ] **Phase 3: Canonical Document Modeling & Extraction Engine** - Pydantic models separating raw/extracted/verified data, paragraph-level segmentation, pdfplumber digital extraction, and offline Tesseract OCR fallback.
 - [ ] **Phase 4: Temporal Legislation & Amendment Engine** - Point-in-time statutory versioning trees, tracking assent/gazette dates, amendment operations (insertions/repeals), and temporal date reconstruction.
@@ -41,15 +41,15 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 Plans:
 **Wave 1**
 
-- [ ] 01-01: Canonical legal identity, Indian citation normalization, and entity ID generators.
+- [x] 01-01: Canonical legal identity, Indian citation normalization, and entity ID generators.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02: Content-addressed local filesystem vault, sidecar metadata, and SHA-256 integrity audit engine.
+- [x] 01-02: Content-addressed local filesystem vault, sidecar metadata, and SHA-256 integrity audit engine.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03: Provenance schemas, air-gap network quarantine enforcement, and automated socket verification tests.
+- [x] 01-03: Provenance schemas, air-gap network quarantine enforcement, and automated socket verification tests.
 
 ### Phase 2: National Source Registry & Extensible Adapter Framework
 
