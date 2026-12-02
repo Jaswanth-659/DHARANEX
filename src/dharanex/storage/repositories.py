@@ -18,6 +18,14 @@ from dharanex.core.provenance import (
     SignatureStatus,
     SourceTier,
 )
+from dharanex.registry.models import (
+    AccessStatus,
+    CoverageGapRecord,
+    GapReason,
+    JurisdictionLevel,
+    LegalSource,
+    SourceCategory,
+)
 
 
 class ContentObjectRepository:
@@ -368,3 +376,135 @@ class QuarantineRepository:
                 )
             )
         return results
+
+
+
+class LegalSourceRepository:
+    """Repository for the National Legal Source Registry per REG-01 and REG-02."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def upsert(self, source: LegalSource) -> None:
+        query = """
+        INSERT INTO legal_sources (
+            id, name, jurisdiction_code, jurisdiction_name, jurisdiction_level,
+            category, parent_court, bench_name, base_url, source_tier,
+            access_status, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            name = excluded.name,
+            jurisdiction_code = excluded.jurisdiction_code,
+            jurisdiction_name = excluded.jurisdiction_name,
+            jurisdiction_level = excluded.jurisdiction_level,
+            category = excluded.category,
+            parent_court = excluded.parent_court,
+            bench_name = excluded.bench_name,
+            base_url = excluded.base_url,
+            source_tier = excluded.source_tier,
+            access_status = excluded.access_status,
+            notes = excluded.notes;
+        """
+        self.conn.execute(
+            query,
+            (
+                source.id,
+                source.name,
+                source.jurisdiction_code,
+                source.jurisdiction_name,
+                source.jurisdiction_level.value,
+                source.category.value,
+                source.parent_court,
+                source.bench_name,
+                source.base_url,
+                source.source_tier,
+                source.access_status.value,
+                source.notes,
+                source.created_at,
+            ),
+        )
+
+    def _row_to_model(self, row: sqlite3.Row) -> LegalSource:
+        return LegalSource(
+            id=row["id"],
+            name=row["name"],
+            jurisdiction_code=row["jurisdiction_code"],
+            jurisdiction_name=row["jurisdiction_name"],
+            jurisdiction_level=JurisdictionLevel(row["jurisdiction_level"]),
+            category=SourceCategory(row["category"]),
+            parent_court=row["parent_court"],
+            bench_name=row["bench_name"],
+            base_url=row["base_url"],
+            source_tier=row["source_tier"],
+            access_status=AccessStatus(row["access_status"]),
+            notes=row["notes"],
+            created_at=row["created_at"],
+        )
+
+    def get_by_id(self, source_id: str) -> Optional[LegalSource]:
+        cursor = self.conn.execute("SELECT * FROM legal_sources WHERE id = ?", (source_id,))
+        row = cursor.fetchone()
+        return self._row_to_model(row) if row else None
+
+    def get_by_category(self, category: SourceCategory) -> List[LegalSource]:
+        cursor = self.conn.execute(
+            "SELECT * FROM legal_sources WHERE category = ? ORDER BY name ASC",
+            (category.value,),
+        )
+        return [self._row_to_model(r) for r in cursor.fetchall()]
+
+    def get_by_jurisdiction(self, jurisdiction_code: str) -> List[LegalSource]:
+        cursor = self.conn.execute(
+            "SELECT * FROM legal_sources WHERE jurisdiction_code = ? ORDER BY name ASC",
+            (jurisdiction_code,),
+        )
+        return [self._row_to_model(r) for r in cursor.fetchall()]
+
+    def get_all(self) -> List[LegalSource]:
+        cursor = self.conn.execute("SELECT * FROM legal_sources ORDER BY id ASC")
+        return [self._row_to_model(r) for r in cursor.fetchall()]
+
+
+class CoverageGapRepository:
+    """Repository for explicit COVERAGE_GAP records per REG-03."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(self, record: CoverageGapRecord) -> None:
+        query = """
+        INSERT INTO coverage_gaps (id, source_id, jurisdiction_code, reason, details, detected_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """
+        self.conn.execute(
+            query,
+            (
+                record.id,
+                record.source_id,
+                record.jurisdiction_code,
+                record.reason.value,
+                record.details,
+                record.detected_at,
+            ),
+        )
+
+    def _row_to_model(self, row: sqlite3.Row) -> CoverageGapRecord:
+        return CoverageGapRecord(
+            id=row["id"],
+            source_id=row["source_id"],
+            jurisdiction_code=row["jurisdiction_code"],
+            reason=GapReason(row["reason"]),
+            details=row["details"],
+            detected_at=row["detected_at"],
+        )
+
+    def get_by_jurisdiction(self, jurisdiction_code: str) -> List[CoverageGapRecord]:
+        cursor = self.conn.execute(
+            "SELECT * FROM coverage_gaps WHERE jurisdiction_code = ? ORDER BY detected_at DESC",
+            (jurisdiction_code,),
+        )
+        return [self._row_to_model(r) for r in cursor.fetchall()]
+
+    def get_all(self) -> List[CoverageGapRecord]:
+        cursor = self.conn.execute("SELECT * FROM coverage_gaps ORDER BY detected_at DESC")
+        return [self._row_to_model(r) for r in cursor.fetchall()]

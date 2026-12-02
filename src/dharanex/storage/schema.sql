@@ -109,3 +109,36 @@ CREATE INDEX IF NOT EXISTS idx_citation_aliases_lookup ON citation_aliases(juris
 CREATE INDEX IF NOT EXISTS idx_citation_aliases_decision ON citation_aliases(decision_id);
 CREATE INDEX IF NOT EXISTS idx_treatments_target ON judicial_treatments(target_decision_id);
 CREATE INDEX IF NOT EXISTS idx_treatments_source ON judicial_treatments(source_decision_id);
+
+-- 8. National Legal Source Registry per REG-01, REG-02
+CREATE TABLE IF NOT EXISTS legal_sources (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    jurisdiction_code TEXT NOT NULL,
+    jurisdiction_name TEXT NOT NULL,
+    jurisdiction_level TEXT NOT NULL,
+    category TEXT NOT NULL,
+    parent_court TEXT,
+    bench_name TEXT,
+    base_url TEXT,
+    source_tier TEXT NOT NULL DEFAULT 'OFFICIAL_PRIMARY',
+    access_status TEXT NOT NULL DEFAULT 'UNVERIFIED',
+    notes TEXT,
+    created_at TEXT NOT NULL
+);
+
+-- 9. Explicit Coverage Gaps Registry per REG-03
+CREATE TABLE IF NOT EXISTS coverage_gaps (
+    id TEXT PRIMARY KEY,
+    source_id TEXT NOT NULL,
+    jurisdiction_code TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    details TEXT,
+    detected_at TEXT NOT NULL,
+    FOREIGN KEY (source_id) REFERENCES legal_sources(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_legal_sources_jurisdiction ON legal_sources(jurisdiction_code);
+CREATE INDEX IF NOT EXISTS idx_legal_sources_category ON legal_sources(category);
+CREATE INDEX IF NOT EXISTS idx_coverage_gaps_source ON coverage_gaps(source_id);
+CREATE INDEX IF NOT EXISTS idx_coverage_gaps_jurisdiction ON coverage_gaps(jurisdiction_code);
