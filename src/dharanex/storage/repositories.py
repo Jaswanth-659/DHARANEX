@@ -18,6 +18,13 @@ from dharanex.core.provenance import (
     SignatureStatus,
     SourceTier,
 )
+from dharanex.temporal.models import (
+    AmendmentOperation,
+    AmendmentOperationType,
+    LegislativeEvent,
+    StatutoryVersion,
+    VersionStatus,
+)
 from dharanex.registry.models import (
     AccessStatus,
     CoverageGapRecord,
@@ -508,3 +515,167 @@ class CoverageGapRepository:
     def get_all(self) -> List[CoverageGapRecord]:
         cursor = self.conn.execute("SELECT * FROM coverage_gaps ORDER BY detected_at DESC")
         return [self._row_to_model(r) for r in cursor.fetchall()]
+
+
+
+class LegislativeEventRepository:
+    """Repository for legislative milestone events per TEMP-02."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def upsert(self, event: LegislativeEvent) -> None:
+        query = """
+        INSERT INTO legislative_events (
+            id, act_urn, assent_date, gazette_date, enforcement_date,
+            gazette_notification_ref, notes, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            assent_date = excluded.assent_date,
+            gazette_date = excluded.gazette_date,
+            enforcement_date = excluded.enforcement_date,
+            gazette_notification_ref = excluded.gazette_notification_ref,
+            notes = excluded.notes;
+        """
+        self.conn.execute(
+            query,
+            (
+                event.id,
+                event.act_urn,
+                event.assent_date.isoformat() if event.assent_date else None,
+                event.gazette_date.isoformat() if event.gazette_date else None,
+                event.enforcement_date.isoformat() if event.enforcement_date else None,
+                event.gazette_notification_ref,
+                event.notes,
+                event.created_at,
+            ),
+        )
+
+    def get_by_id(self, event_id: str) -> Optional[LegislativeEvent]:
+        row = self.conn.execute(
+            "SELECT * FROM legislative_events WHERE id = ?", (event_id,)
+        ).fetchone()
+        if not row:
+            return None
+        from datetime import date
+        return LegislativeEvent(
+            id=row["id"],
+            act_urn=row["act_urn"],
+            assent_date=date.fromisoformat(row["assent_date"]) if row["assent_date"] else None,
+            gazette_date=date.fromisoformat(row["gazette_date"]) if row["gazette_date"] else None,
+            enforcement_date=date.fromisoformat(row["enforcement_date"]) if row["enforcement_date"] else None,
+            gazette_notification_ref=row["gazette_notification_ref"],
+            notes=row["notes"],
+            created_at=row["created_at"],
+        )
+
+
+class StatutoryVersionRepository:
+    """Repository for statutory point-in-time versions per TEMP-01."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def upsert(self, version: StatutoryVersion) -> None:
+        query = """
+        INSERT INTO statutory_versions (
+            id, section_urn, act_urn, version_number, valid_from, valid_to,
+            status, text, legislative_event_id, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            valid_from = excluded.valid_from,
+            valid_to = excluded.valid_to,
+            status = excluded.status,
+            text = excluded.text,
+            legislative_event_id = excluded.legislative_event_id;
+        """
+        self.conn.execute(
+            query,
+            (
+                version.id,
+                version.section_urn,
+                version.act_urn,
+                version.version_number,
+                version.valid_from.isoformat(),
+                version.valid_to.isoformat() if version.valid_to else None,
+                version.status.value,
+                version.text,
+                version.legislative_event_id,
+                version.created_at,
+            ),
+        )
+
+    def get_by_section(self, section_urn: str) -> List[StatutoryVersion]:
+        from datetime import date
+        rows = self.conn.execute(
+            "SELECT * FROM statutory_versions WHERE section_urn = ? ORDER BY version_number ASC",
+            (section_urn,),
+        ).fetchall()
+        return [
+            StatutoryVersion(
+                id=r["id"],
+                section_urn=r["section_urn"],
+                act_urn=r["act_urn"],
+                version_number=r["version_number"],
+                valid_from=date.fromisoformat(r["valid_from"]),
+                valid_to=date.fromisoformat(r["valid_to"]) if r["valid_to"] else None,
+                status=VersionStatus(r["status"]),
+                text=r["text"],
+                legislative_event_id=r["legislative_event_id"],
+                created_at=r["created_at"],
+            )
+            for r in rows
+        ]
+
+
+class AmendmentOperationRepository:
+    """Repository for discrete amendment operations per TEMP-03."""
+
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self.conn = conn
+
+    def insert(self, op: AmendmentOperation) -> None:
+        query = """
+        INSERT INTO amendment_operations (
+            id, target_section_urn, amending_act_urn, amending_section_ref,
+            operation_type, effective_date, is_retrospective, saving_clause_text,
+            resulting_text, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """
+        self.conn.execute(
+            query,
+            (
+                op.id,
+                op.target_section_urn,
+                op.amending_act_urn,
+                op.amending_section_ref,
+                op.operation_type.value,
+                op.effective_date.isoformat(),
+                1 if op.is_retrospective else 0,
+                op.saving_clause_text,
+                op.resulting_text,
+                op.created_at,
+            ),
+        )
+
+    def get_by_target_section(self, target_section_urn: str) -> List[AmendmentOperation]:
+        from datetime import date
+        rows = self.conn.execute(
+            "SELECT * FROM amendment_operations WHERE target_section_urn = ? ORDER BY effective_date ASC",
+            (target_section_urn,),
+        ).fetchall()
+        return [
+            AmendmentOperation(
+                id=r["id"],
+                target_section_urn=r["target_section_urn"],
+                amending_act_urn=r["amending_act_urn"],
+                amending_section_ref=r["amending_section_ref"],
+                operation_type=AmendmentOperationType(r["operation_type"]),
+                effective_date=date.fromisoformat(r["effective_date"]),
+                is_retrospective=bool(r["is_retrospective"]),
+                saving_clause_text=r["saving_clause_text"],
+                resulting_text=r["resulting_text"],
+                created_at=r["created_at"],
+            )
+            for r in rows
+        ]

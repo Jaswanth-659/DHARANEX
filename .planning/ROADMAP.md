@@ -14,7 +14,7 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 - [x] **Phase 1: Foundation, Provenance Vault & Identity Architecture** - Core legal entity IDs, SHA-256 content-addressed vault, immutable audit logs, and air-gap network boundary tests.
 - [x] **Phase 2: National Source Registry & Extensible Adapter Framework** - Nationwide registry for 28 States, 8 UTs, Courts, and India Code, with coverage gap tracking and polite HTTPX collector framework.
 - [x] **Phase 3: Canonical Document Modeling & Extraction Engine** - Pydantic models separating raw/extracted/verified data, paragraph-level segmentation, pdfplumber digital extraction, and offline Tesseract OCR fallback.
-- [ ] **Phase 4: Temporal Legislation & Amendment Engine** - Point-in-time statutory versioning trees, tracking assent/gazette dates, amendment operations (insertions/repeals), and temporal date reconstruction.
+- [x] **Phase 4: Temporal Legislation & Amendment Engine** - Point-in-time statutory versioning trees, tracking assent/gazette dates, amendment operations (insertions/repeals), and temporal date reconstruction.
 - [ ] **Phase 5: Typed Knowledge Graph & Offline Lexical Search** - Embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
 - [ ] **Phase 6: End-to-End Vertical Slice & Acceptance Verification** - Complete pipeline validation acquiring, preserving, extracting, versioning, indexing, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
 
@@ -112,8 +112,8 @@ Plans:
 
 Plans:
 
-- [ ] 04-01: Temporal statutory data models, legislative event tracking, and amendment operation primitives.
-- [ ] 04-02: Point-in-time statutory resolution engine and temporal text reconstruction with validation tests.
+- [x] 04-01: Temporal statutory data models, legislative event tracking, and amendment operation primitives.
+- [x] 04-02: Point-in-time statutory resolution engine and temporal text reconstruction with validation tests.
 
 ### Phase 5: Typed Knowledge Graph & Offline Lexical Search
 

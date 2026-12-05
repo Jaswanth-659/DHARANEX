@@ -142,3 +142,49 @@ CREATE INDEX IF NOT EXISTS idx_legal_sources_jurisdiction ON legal_sources(juris
 CREATE INDEX IF NOT EXISTS idx_legal_sources_category ON legal_sources(category);
 CREATE INDEX IF NOT EXISTS idx_coverage_gaps_source ON coverage_gaps(source_id);
 CREATE INDEX IF NOT EXISTS idx_coverage_gaps_jurisdiction ON coverage_gaps(jurisdiction_code);
+
+
+-- 10. Legislative Milestone Events per TEMP-02
+CREATE TABLE IF NOT EXISTS legislative_events (
+    id TEXT PRIMARY KEY,
+    act_urn TEXT NOT NULL,
+    assent_date TEXT,
+    gazette_date TEXT,
+    enforcement_date TEXT,
+    gazette_notification_ref TEXT,
+    notes TEXT,
+    created_at TEXT NOT NULL
+);
+
+-- 11. Point-in-Time Statutory Versions per TEMP-01
+CREATE TABLE IF NOT EXISTS statutory_versions (
+    id TEXT PRIMARY KEY,
+    section_urn TEXT NOT NULL,
+    act_urn TEXT NOT NULL,
+    version_number INTEGER NOT NULL,
+    valid_from TEXT NOT NULL,
+    valid_to TEXT,
+    status TEXT NOT NULL DEFAULT 'IN_FORCE',
+    text TEXT NOT NULL,
+    legislative_event_id TEXT,
+    created_at TEXT NOT NULL,
+    UNIQUE (section_urn, version_number)
+);
+
+-- 12. Discrete Amendment Operations per TEMP-03
+CREATE TABLE IF NOT EXISTS amendment_operations (
+    id TEXT PRIMARY KEY,
+    target_section_urn TEXT NOT NULL,
+    amending_act_urn TEXT NOT NULL,
+    amending_section_ref TEXT,
+    operation_type TEXT NOT NULL,
+    effective_date TEXT NOT NULL,
+    is_retrospective INTEGER NOT NULL DEFAULT 0,
+    saving_clause_text TEXT,
+    resulting_text TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_leg_events_act ON legislative_events(act_urn);
+CREATE INDEX IF NOT EXISTS idx_stat_versions_section ON statutory_versions(section_urn, valid_from);
+CREATE INDEX IF NOT EXISTS idx_amend_ops_target ON amendment_operations(target_section_urn, effective_date);
