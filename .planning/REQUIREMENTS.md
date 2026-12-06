@@ -73,6 +73,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **API-01**: System provides a local-only FastAPI backend bound strictly to `127.0.0.1` exposing entity search, bounded graph neighbourhood retrieval, node detail aggregation, edge evidence inspection, and provenance endpoints.
 - [ ] **UI-01**: System provides a dark-themed interactive force-directed Legal Knowledge Graph visualization (`react-force-graph-2d` Canvas) with progressive expansion/collapse, node/edge styling by type & verification status, and interactive filters.
 - [ ] **UI-02**: System provides a complete offline React/TypeScript frontend workspace (search bar, node inspector, edge evidence drawer, provenance inspection, and explicit loading/empty/error states) with zero runtime CDN or external network dependencies.
+- [ ] **HIST-01**: System distinguishes the Main Legal Archive (all judgments/orders/legislation regardless of age, with zero file duplication) from the Historical / Old-Law Archive (repealed legislation and superseded statutory versions) via database relationships and filters.
+- [ ] **HIST-02**: UI and API link judgments to the exact historical statutory version applied at the relevant date, display historical-law indicators and current-vs-historical version comparisons, and preserve independent precedential status.
 
 ---
 
@@ -164,10 +166,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | API-01 | Phase 7 | Pending |
 | UI-01 | Phase 7 | Pending |
 | UI-02 | Phase 7 | Pending |
+| HIST-01 | Phase 7 | Pending |
+| HIST-02 | Phase 7 | Pending |
 
 **Coverage:**
-- v1 requirements: 38 total
-- Mapped to phases: 38
+- v1 requirements: 40 total
+- Mapped to phases: 40
 - Unmapped: 0 ✓
 
 ---

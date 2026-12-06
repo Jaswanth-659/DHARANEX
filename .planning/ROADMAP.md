@@ -163,7 +163,7 @@ Plans:
 **Goal:** Deliver an interactive, evidence-backed, force-directed Legal Knowledge Graph explorer and local-only React/TypeScript frontend powered by a `127.0.0.1`-bound FastAPI API over canonical SQLite storage.
 **Mode:** mvp
 **Depends on:** Phase 6
-**Requirements:** GRAPH-03, API-01, UI-01, UI-02
+**Requirements:** GRAPH-03, API-01, UI-01, UI-02, HIST-01, HIST-02
 **Success Criteria** (what must be TRUE):
 
   1. Graph schema supports all required legal entity & relationship types with a separate 1:N `edge_evidence` table, decoupled judicial treatment, and explicit verification statuses (`VERIFIED`, `UNVERIFIED_AI`, `AMBIGUOUS`, `AWAITING_REVIEW`).

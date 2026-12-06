@@ -13,6 +13,7 @@ Requirements covered:
 - **API-01**: Local-only FastAPI backend bound strictly to `127.0.0.1` with strict request validation, safe document/provenance access, and localhost-only CORS origin protections.
 - **UI-01**: Dark-themed interactive force-directed Legal Knowledge Graph Canvas (`react-force-graph-2d`) with progressive expansion/collapse, distinct node colors & edge styles, honest mixed/unverified edge aggregation, and interactive filters.
 - **UI-02**: Complete offline React 18 + TypeScript + Vite frontend workspace with committed `package-lock.json`, comprehensive interaction tests (search, selection, expand/collapse, filters, evidence inspection, empty/sparse/API failure states), and zero external runtime CDN dependencies.
+- **HIST-01 / HIST-02**: Main Legal Archive vs. Historical / Old-Law Archive views via DB relationships and filters (zero file duplication), linking judgments to exact historical statutory versions, displaying historical-law indicators and current-vs-historical version comparisons while preserving independent precedential status.
 
 </domain>
 
