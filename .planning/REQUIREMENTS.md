@@ -65,6 +65,14 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **AIR-01**: System enforces strict architectural quarantine: network access is prohibited outside the `collectors/` module, with automated socket tests verifying zero network activity during parsing, graph traversal, and search.
 - [ ] **SLICE-01**: System demonstrates end-to-end acquisition/import, vault preservation, text extraction, validation, temporal resolution, and SQLite storage on a real Supreme Court judgment (e-SCR).
 - [ ] **SLICE-02**: System demonstrates end-to-end acquisition/import, vault preservation, text extraction, validation, amendment versioning, and SQLite storage on a representative Central Act (India Code) with substantial amendment history.
+- [ ] **BKUP-01**: System provides atomic SQLite + raw vault backup and restoration with cryptographic integrity verification.
+
+### Interactive Knowledge Graph Explorer & Frontend
+
+- [ ] **GRAPH-03**: System extends the typed SQLite knowledge graph with full entity/relationship coverage (`JURISDICTION`, `SUBSECTION`, `LEGAL_PRINCIPLE`, `LEGAL_ISSUE`, `PARAGRAPH`; `FOLLOWS`, `APPLIES`, `DISTINGUISHES`, `OVERRULES`, `REVERSES`, `AFFIRMS`, `SUPPORTS`, `CONTRADICTS`, `CONTAINS`, `RAISES`), separate 1:N `edge_evidence` records, decoupled judicial treatment, and bounded neighbourhood queries.
+- [ ] **API-01**: System provides a local-only FastAPI backend bound strictly to `127.0.0.1` exposing entity search, bounded graph neighbourhood retrieval, node detail aggregation, edge evidence inspection, and provenance endpoints.
+- [ ] **UI-01**: System provides a dark-themed interactive force-directed Legal Knowledge Graph visualization (`react-force-graph-2d` Canvas) with progressive expansion/collapse, node/edge styling by type & verification status, and interactive filters.
+- [ ] **UI-02**: System provides a complete offline React/TypeScript frontend workspace (search bar, node inspector, edge evidence drawer, provenance inspection, and explicit loading/empty/error states) with zero runtime CDN or external network dependencies.
 
 ---
 
@@ -151,10 +159,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEARCH-01 | Phase 5 | Pending |
 | SLICE-01 | Phase 6 | Pending |
 | SLICE-02 | Phase 6 | Pending |
+| BKUP-01 | Phase 6 | Pending |
+| GRAPH-03 | Phase 7 | Pending |
+| API-01 | Phase 7 | Pending |
+| UI-01 | Phase 7 | Pending |
+| UI-02 | Phase 7 | Pending |
 
 **Coverage:**
-- v1 requirements: 26 total
-- Mapped to phases: 26
+- v1 requirements: 38 total
+- Mapped to phases: 38
 - Unmapped: 0 ✓
 
 ---

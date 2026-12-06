@@ -16,7 +16,8 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 - [x] **Phase 3: Canonical Document Modeling & Extraction Engine** - Pydantic models separating raw/extracted/verified data, paragraph-level segmentation, pdfplumber digital extraction, and offline Tesseract OCR fallback.
 - [x] **Phase 4: Temporal Legislation & Amendment Engine** - Point-in-time statutory versioning trees, tracking assent/gazette dates, amendment operations (insertions/repeals), and temporal date reconstruction.
 - [x] **Phase 5: Typed Knowledge Graph & Offline Lexical Search** - Embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
-- [ ] **Phase 6: End-to-End Vertical Slice & Acceptance Verification** - Complete pipeline validation acquiring, preserving, extracting, versioning, indexing, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
+- [ ] **Phase 6: End-to-End Vertical Slice & Acceptance Verification** - Complete pipeline validation acquiring, preserving, extracting, versioning, indexing, backing up, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
+- [ ] **Phase 7: Interactive Legal Knowledge Graph Explorer & Frontend** - Extended typed graph + 1:N `edge_evidence`, local-only `127.0.0.1` FastAPI backend, and offline React/TypeScript force-directed knowledge graph explorer.
 
 ---
 
@@ -142,33 +143,55 @@ Plans:
 **Goal:** Validate the complete pipeline by acquiring, preserving, extracting, versioning, indexing, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
 **Mode:** mvp
 **Depends on:** Phase 5
-**Requirements:** SLICE-01, SLICE-02
+**Requirements:** SLICE-01, SLICE-02, BKUP-01
 **Success Criteria** (what must be TRUE):
 
   1. End-to-end pipeline demonstrates acquisition/import, vault preservation, text extraction, validation, and SQLite indexing of a real Supreme Court judgment (e-SCR).
   2. End-to-end pipeline demonstrates acquisition/import, vault preservation, text extraction, validation, amendment versioning, and SQLite indexing of a representative Central Act (India Code) with amendment history.
-  3. User can execute an offline search finding the judgment and act, traverse the knowledge graph to citations, and reconstruct statutory text on historical dates.
+  3. User can execute an offline search finding the judgment and act, traverse the knowledge graph to citations, reconstruct statutory text on historical dates, and perform verified SQLite + vault backup & restore.
   4. Automated test suite runs entirely offline on Windows 11 with 100% pass rate and measurable acceptance criteria.
 
 **Plans**: 2 plans
 
 Plans:
 
-- [ ] 06-01: Real Supreme Court judgment (e-SCR) vertical slice ingestion, preservation, extraction, and graph validation.
-- [ ] 06-02: Central Act (India Code) vertical slice ingestion, amendment version tree reconstruction, FTS5 search, and end-to-end acceptance test suite.
+- [ ] 06-01: Vault + SQLite backup/restore (`BKUP-01`) and Supreme Court judgment (SCR) vertical slice ingestion, preservation, extraction, and graph validation (`SLICE-01`).
+- [ ] 06-02: Central Act (India Code) vertical slice ingestion, amendment version tree reconstruction, FTS5 search, and end-to-end acceptance test suite (`SLICE-02`).
+
+### Phase 7: Interactive Legal Knowledge Graph Explorer & Frontend
+
+**Goal:** Deliver an interactive, evidence-backed, force-directed Legal Knowledge Graph explorer and local-only React/TypeScript frontend powered by a `127.0.0.1`-bound FastAPI API over canonical SQLite storage.
+**Mode:** mvp
+**Depends on:** Phase 6
+**Requirements:** GRAPH-03, API-01, UI-01, UI-02
+**Success Criteria** (what must be TRUE):
+
+  1. Graph schema supports all required legal entity & relationship types with a separate 1:N `edge_evidence` table, decoupled judicial treatment, and explicit verification statuses (`VERIFIED`, `UNVERIFIED_AI`, `AMBIGUOUS`, `AWAITING_REVIEW`).
+  2. Local-only FastAPI server bound strictly to `127.0.0.1` provides bounded neighbourhood queries, entity search, node detail aggregation, edge evidence inspection, and provenance endpoints.
+  3. Interactive dark-themed React + TypeScript + `react-force-graph-2d` workspace supports progressive expansion/collapse, filtering, search/highlight, node/edge inspection, and explicit sparse/empty/error states with zero fabricated data.
+  4. Built frontend runs 100% offline with zero external CDN or runtime internet requests, backed by backend, API, frontend, integration, and offline acceptance tests.
+
+**Plans**: 3 plans
+
+Plans:
+
+- [ ] 07-01: Extended graph schema (`NodeType`/`EdgeType`), 1:N `edge_evidence` table, and bounded filtered neighbourhood queries (`GRAPH-03`).
+- [ ] 07-02: Local-only `127.0.0.1` FastAPI backend, Pydantic response models, and API integration tests (`API-01`).
+- [ ] 07-03: React 18 + TypeScript + `react-force-graph-2d` frontend explorer, offline Vite build, and frontend/E2E tests (`UI-01`, `UI-02`).
 
 ---
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation, Provenance Vault & Identity Architecture | 0/3 | Not started | - |
-| 2. National Source Registry & Extensible Adapter Framework | 0/3 | Not started | - |
-| 3. Canonical Document Modeling & Extraction Engine | 0/3 | Not started | - |
-| 4. Temporal Legislation & Amendment Engine | 0/2 | Not started | - |
-| 5. Typed Knowledge Graph & Offline Lexical Search | 0/3 | Not started | - |
-| 6. End-to-End Vertical Slice & Acceptance Verification | 0/2 | Not started | - |
+| 1. Foundation, Provenance Vault & Identity Architecture | 3/3 | Complete | 2026-11-25 |
+| 2. National Source Registry & Extensible Adapter Framework | 3/3 | Complete | 2026-12-02 |
+| 3. Canonical Document Modeling & Extraction Engine | 3/3 | Complete | 2026-12-05 |
+| 4. Temporal Legislation & Amendment Engine | 2/2 | Complete | 2026-12-05 |
+| 5. Typed Knowledge Graph & Offline Lexical Search | 3/3 | Complete | 2026-12-06 |
+| 6. End-to-End Vertical Slice & Acceptance Verification | 0/2 | Ready to execute | - |
+| 7. Interactive Legal Knowledge Graph Explorer & Frontend | 0/3 | Planned | - |
