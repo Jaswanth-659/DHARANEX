@@ -90,6 +90,43 @@ def save_validated_pdf_atomically(
     )
 
 
+def verify_visible_browser_launch(notify_fn: Callable[[str], None] = print) -> dict:
+    """Independently test launching a visible (headed) Chromium browser and return diagnostics."""
+    import psutil
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        exe_path = p.chromium.executable_path
+        if not Path(exe_path).is_file():
+            raise FileNotFoundError(
+                f"Playwright Chromium executable missing at {exe_path}. "
+                "Install it with: python -m playwright install chromium"
+            )
+        notify_fn(f"[Browser Check] Executable: {exe_path}")
+        browser = p.chromium.launch(headless=False, args=["--start-maximized"])
+        try:
+            ctx = browser.new_context(no_viewport=True)
+            page = ctx.new_page()
+            page.set_content("<title>DHARANEX Visible Browser Check</title><h1>DHARANEX Browser Ready</h1>")
+            page.bring_to_front()
+            title = page.title()
+            # Find matching chrome.exe process IDs
+            pids = [
+                proc.info["pid"]
+                for proc in psutil.process_iter(["pid", "exe"])
+                if proc.info.get("exe") and Path(proc.info["exe"]).resolve() == Path(exe_path).resolve()
+            ]
+            notify_fn(f"[Browser Check] Launch OK | Connected={browser.is_connected()} | PIDs={pids} | Title={title!r}")
+            return {
+                "executable_path": exe_path,
+                "connected": browser.is_connected(),
+                "pids": pids,
+                "title": title,
+            }
+        finally:
+            browser.close()
+
+
 def acquire_pdf_via_assisted_browser(
     start_url: str,
     target_path: Path,
@@ -102,24 +139,38 @@ def acquire_pdf_via_assisted_browser(
 
     If the portal presents a CAPTCHA or search form, the user solves it directly
     in the browser and clicks Download/PDF. Playwright captures the download stream
-    automatically, validates it, and saves it directly to target_path.
+    automatically (including downloads/PDFs opened in new tabs), validates it,
+    and saves it directly to target_path.
     """
+    import psutil
     from playwright.sync_api import sync_playwright
 
     notify_fn(f"\n[DHARANEX Assisted Acquisition] Opening official source for: {prompt_label}")
-    notify_fn(f"URL: {start_url}")
-    notify_fn("If a CAPTCHA or search form appears, please complete it in the browser and click the PDF download link.")
-    notify_fn("Waiting for PDF download (timeout: 5 minutes)...")
+    notify_fn(f"[Diagnostic] Target URL: {start_url}")
 
     captured_bytes: Optional[bytes] = None
     captured_url: str = start_url
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=False)
-        context = browser.new_context(accept_downloads=True)
+        exe_path = p.chromium.executable_path
+        if not Path(exe_path).is_file():
+            raise FileNotFoundError(
+                f"Playwright Chromium executable missing at {exe_path}. "
+                "Install it with: python -m playwright install chromium"
+            )
+        notify_fn(f"[Diagnostic] Browser executable: {exe_path}")
+
+        browser = p.chromium.launch(headless=False, args=["--start-maximized"])
+        pids = [
+            proc.info["pid"]
+            for proc in psutil.process_iter(["pid", "exe"])
+            if proc.info.get("exe") and Path(proc.info["exe"]).resolve() == Path(exe_path).resolve()
+        ]
+        notify_fn(f"[Diagnostic] Browser launched | Connected={browser.is_connected()} | PIDs={pids}")
+
+        context = browser.new_context(accept_downloads=True, no_viewport=True)
         page = context.new_page()
 
-        # Also listen for direct inline PDF responses if opened in-tab instead of Content-Disposition download
         def _on_response(resp):
             nonlocal captured_bytes, captured_url
             try:
@@ -127,31 +178,46 @@ def acquire_pdf_via_assisted_browser(
                 if "application/pdf" in ct and resp.status == 200:
                     body = resp.body()
                     if body.startswith(b"%PDF-") and len(body) > 1024:
+                        notify_fn(f"[Diagnostic] Inline PDF response captured ({len(body)} bytes) from {resp.url}")
                         captured_bytes = body
                         captured_url = resp.url
             except Exception:
                 pass
 
-        page.on("response", _on_response)
+        def _on_download(download):
+            nonlocal captured_bytes, captured_url
+            try:
+                notify_fn(f"[Diagnostic] Download event triggered: {download.suggested_filename} ({download.url})")
+                dl_path = download.path()
+                if dl_path:
+                    body = Path(dl_path).read_bytes()
+                    if body.startswith(b"%PDF-") and len(body) > 1024:
+                        notify_fn(f"[Diagnostic] Downloaded PDF captured ({len(body)} bytes)")
+                        captured_bytes = body
+                        captured_url = download.url or start_url
+            except Exception as exc:
+                notify_fn(f"[Diagnostic] Download read warning: {exc}")
+
+        def _attach_page_listeners(p_obj):
+            p_obj.on("response", _on_response)
+            p_obj.on("download", _on_download)
+
+        context.on("page", _attach_page_listeners)
+        _attach_page_listeners(page)
 
         try:
-            with page.expect_download(timeout=timeout_ms) as dl_info:
-                page.goto(start_url, wait_until="domcontentloaded", timeout=60_000)
-                # Poll until either download fires or inline PDF response is captured
-                elapsed = 0
-                step = 500
-                while elapsed < timeout_ms and captured_bytes is None:
-                    page.wait_for_timeout(step)
-                    elapsed += step
-            # If expect_download exited via download event:
-            download = dl_info.value
-            dl_path = download.path()
-            if dl_path:
-                captured_bytes = Path(dl_path).read_bytes()
-                captured_url = download.url or start_url
-        except Exception:
-            if captured_bytes is None:
-                raise
+            page.bring_to_front()
+            notify_fn(f"[Diagnostic] Navigating to {start_url} ...")
+            resp = page.goto(start_url, wait_until="domcontentloaded", timeout=60_000)
+            status = resp.status if resp else "unknown"
+            notify_fn(f"[Diagnostic] Navigation complete | HTTP {status} | Title={page.title()!r}")
+            notify_fn("If a CAPTCHA or search form appears, please solve it in Chromium and click the PDF download link.")
+
+            elapsed = 0
+            step = 500
+            while elapsed < timeout_ms and captured_bytes is None:
+                page.wait_for_timeout(step)
+                elapsed += step
         finally:
             browser.close()
 

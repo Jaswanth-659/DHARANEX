@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from dharanex.collectors.assisted_browser import (  # noqa: E402
     acquire_pdf_via_assisted_browser,
     update_corpus_manifest,
+    verify_visible_browser_launch,
 )
 
 CORPUS_DIR = ROOT / "tests" / "fixtures" / "legal_corpus"
@@ -22,6 +23,11 @@ MANIFEST_PATH = CORPUS_DIR / "corpus_manifest.json"
 
 
 def main() -> int:
+    # Step 0: Verify visible Chromium launch independently before portal navigation
+    verify_visible_browser_launch()
+    if "--check-browser" in sys.argv:
+        return 0
+
     CORPUS_DIR.mkdir(parents=True, exist_ok=True)
 
     sci_target = CORPUS_DIR / "sci_judgment.pdf"
