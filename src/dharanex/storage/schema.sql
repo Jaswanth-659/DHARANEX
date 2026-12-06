@@ -227,3 +227,30 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_documents USING fts5(
     body,
     tokenize='porter unicode61'
 );
+
+
+-- 15. Schema Migrations & 1:N Edge Evidence per GRAPH-03
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version TEXT PRIMARY KEY,
+    description TEXT NOT NULL,
+    applied_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS edge_evidence (
+    id TEXT PRIMARY KEY,
+    edge_id TEXT NOT NULL,
+    source_paragraph TEXT,
+    relevant_passage TEXT,
+    extraction_method TEXT NOT NULL,
+    extractor_version TEXT NOT NULL DEFAULT '0.1.0',
+    confidence REAL NOT NULL DEFAULT 0.0,
+    verification_status TEXT NOT NULL DEFAULT 'AWAITING_REVIEW',
+    applicable_date TEXT,
+    jurisdiction TEXT,
+    source_sha256 TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (edge_id) REFERENCES graph_edges(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_edge_evidence_edge ON edge_evidence(edge_id);
+CREATE INDEX IF NOT EXISTS idx_edge_evidence_status ON edge_evidence(verification_status);
