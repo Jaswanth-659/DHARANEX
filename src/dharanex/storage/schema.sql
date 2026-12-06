@@ -188,3 +188,42 @@ CREATE TABLE IF NOT EXISTS amendment_operations (
 CREATE INDEX IF NOT EXISTS idx_leg_events_act ON legislative_events(act_urn);
 CREATE INDEX IF NOT EXISTS idx_stat_versions_section ON statutory_versions(section_urn, valid_from);
 CREATE INDEX IF NOT EXISTS idx_amend_ops_target ON amendment_operations(target_section_urn, effective_date);
+
+
+-- 13. Typed Knowledge Graph Nodes & Edges per GRAPH-01 & GRAPH-02
+CREATE TABLE IF NOT EXISTS graph_nodes (
+    id TEXT PRIMARY KEY,
+    node_type TEXT NOT NULL,
+    label TEXT NOT NULL,
+    canonical_urn TEXT,
+    properties_json TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS graph_edges (
+    id TEXT PRIMARY KEY,
+    source_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    edge_type TEXT NOT NULL,
+    treatment TEXT,
+    properties_json TEXT,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (source_id) REFERENCES graph_nodes(id) ON DELETE CASCADE,
+    FOREIGN KEY (target_id) REFERENCES graph_nodes(id) ON DELETE CASCADE,
+    UNIQUE (source_id, target_id, edge_type)
+);
+
+CREATE INDEX IF NOT EXISTS idx_graph_nodes_type ON graph_nodes(node_type);
+CREATE INDEX IF NOT EXISTS idx_graph_edges_source ON graph_edges(source_id, edge_type);
+CREATE INDEX IF NOT EXISTS idx_graph_edges_target ON graph_edges(target_id, edge_type);
+
+
+-- 14. Offline Lexical Full-Text Search Index (FTS5) per SEARCH-01
+CREATE VIRTUAL TABLE IF NOT EXISTS fts_documents USING fts5(
+    doc_id UNINDEXED,
+    doc_type UNINDEXED,
+    canonical_urn UNINDEXED,
+    title,
+    body,
+    tokenize='porter unicode61'
+);

@@ -15,7 +15,7 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 - [x] **Phase 2: National Source Registry & Extensible Adapter Framework** - Nationwide registry for 28 States, 8 UTs, Courts, and India Code, with coverage gap tracking and polite HTTPX collector framework.
 - [x] **Phase 3: Canonical Document Modeling & Extraction Engine** - Pydantic models separating raw/extracted/verified data, paragraph-level segmentation, pdfplumber digital extraction, and offline Tesseract OCR fallback.
 - [x] **Phase 4: Temporal Legislation & Amendment Engine** - Point-in-time statutory versioning trees, tracking assent/gazette dates, amendment operations (insertions/repeals), and temporal date reconstruction.
-- [ ] **Phase 5: Typed Knowledge Graph & Offline Lexical Search** - Embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
+- [x] **Phase 5: Typed Knowledge Graph & Offline Lexical Search** - Embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
 - [ ] **Phase 6: End-to-End Vertical Slice & Acceptance Verification** - Complete pipeline validation acquiring, preserving, extracting, versioning, indexing, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
 
 ---
@@ -133,9 +133,9 @@ Plans:
 
 Plans:
 
-- [ ] 05-01: SQLite WAL storage engine, migrations, and repository pattern interfaces.
-- [ ] 05-02: Typed knowledge graph schema and bounded recursive CTE query engine.
-- [ ] 05-03: Citation extractor with judicial treatment modeling and SQLite FTS5 BM25 full-text search.
+- [x] 05-01: SQLite WAL storage engine, migrations, and repository pattern interfaces.
+- [x] 05-02: Typed knowledge graph schema and bounded recursive CTE query engine.
+- [x] 05-03: Citation extractor with judicial treatment modeling and SQLite FTS5 BM25 full-text search.
 
 ### Phase 6: End-to-End Vertical Slice & Acceptance Verification
 
