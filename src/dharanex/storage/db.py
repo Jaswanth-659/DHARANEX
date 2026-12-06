@@ -24,6 +24,7 @@ def get_database_connection(db_path: Union[Path, str] = "data/dharanex.db") -> s
         database=str(path),
         timeout=10.0,
         isolation_level=None,  # Autocommit mode by default; manual transactions with BEGIN/COMMIT
+        check_same_thread=False,
     )
     conn.row_factory = sqlite3.Row
 

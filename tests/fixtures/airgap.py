@@ -45,3 +45,52 @@ def enforce_air_gap(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
     monkeypatch.setenv("DO_NOT_TRACK", "1")
+
+
+@pytest.fixture
+def enforce_air_gap_allow_loopback(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Allow local loopback (127.0.0.1 / ::1) for local API/asyncio while blocking all outbound connections and DNS."""
+    orig_connect = socket.socket.connect
+    orig_create_conn = socket.create_connection
+
+    def _is_loopback(address) -> bool:
+        if isinstance(address, tuple) and len(address) >= 1:
+            return address[0] in ("127.0.0.1", "::1", "localhost")
+        return False
+
+    def _guarded_connect(self, address, *args, **kwargs):
+        if _is_loopback(address):
+            return orig_connect(self, address, *args, **kwargs)
+        raise AirGapViolationError(
+            f"Air-gap violation: outbound socket.connect attempted to {address!r}"
+        )
+
+    def _guarded_create_connection(address, *args, **kwargs):
+        if _is_loopback(address):
+            return orig_create_conn(address, *args, **kwargs)
+        raise AirGapViolationError(
+            f"Air-gap violation: outbound socket.create_connection attempted to {address!r}"
+        )
+
+    def _blocked_getaddrinfo(host, port, *args, **kwargs):
+        if host in ("127.0.0.1", "::1"):
+            return socket.getaddrinfo(host, port, *args, **kwargs)
+        raise AirGapViolationError(
+            f"Air-gap violation: DNS lookup socket.getaddrinfo attempted for {host!r}:{port!r}"
+        )
+
+    def _blocked_gethostbyname(hostname, *args, **kwargs):
+        if hostname in ("127.0.0.1",):
+            return "127.0.0.1"
+        raise AirGapViolationError(
+            f"Air-gap violation: DNS lookup socket.gethostbyname attempted for {hostname!r}"
+        )
+
+    monkeypatch.setattr(socket.socket, "connect", _guarded_connect)
+    monkeypatch.setattr(socket, "create_connection", _guarded_create_connection)
+    monkeypatch.setattr(socket, "getaddrinfo", _blocked_getaddrinfo)
+    monkeypatch.setattr(socket, "gethostbyname", _blocked_gethostbyname)
+
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    monkeypatch.setenv("DO_NOT_TRACK", "1")
