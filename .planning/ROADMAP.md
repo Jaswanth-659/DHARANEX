@@ -18,6 +18,7 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 - [x] **Phase 5: Typed Knowledge Graph & Offline Lexical Search** - Embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
 - [ ] **Phase 6: End-to-End Vertical Slice & Acceptance Verification** - Complete pipeline validation acquiring, preserving, extracting, versioning, indexing, backing up, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
 - [ ] **Phase 7: Interactive Legal Knowledge Graph Explorer & Frontend** - Extended typed graph + 1:N `edge_evidence`, local-only `127.0.0.1` FastAPI backend, and offline React/TypeScript force-directed knowledge graph explorer.
+- [ ] **Phase 8: Automated National Legal & Regulatory Knowledge Repository (NLAE)** - Unified multi-domain taxonomy, time/jurisdiction-aware traffic penalties, incremental acquisition with CAPTCHA-assisted resume, and coverage telemetry.
 
 ---
 
@@ -179,12 +180,26 @@ Plans:
 - [ ] 07-02: Local-only `127.0.0.1` FastAPI backend, Pydantic response models, and API integration tests (`API-01`).
 - [ ] 07-03: React 18 + TypeScript + `react-force-graph-2d` frontend explorer, offline Vite build, and frontend/E2E tests (`UI-01`, `UI-02`).
 
+### Phase 8: Automated National Legal & Regulatory Knowledge Repository (NLAE)
+
+**Goal:** Expand NLAE into a unified, continuously maintainable Indian Legal & Regulatory Knowledge Repository covering all legal domains, mandatory Traffic/Transport/Road Safety schedules, automated incremental acquisition with CAPTCHA-assisted resume, and verified coverage telemetry (see [NLAE-ARCHITECTURE-SPEC.md](file:///e:/2030_PROJECTS/DHARANEX/.planning/NLAE-ARCHITECTURE-SPEC.md)).
+**Mode:** mvp
+**Depends on:** Phase 7
+**Requirements:** NLAE-01, NLAE-02, NLAE-03, NLAE-04, NLAE-05, NLAE-06
+**Plans**: 3 plans
+
+Plans:
+
+- [ ] 08-01: Unified domain taxonomy, binding-authority & applicability enums, and time/jurisdiction-aware `traffic_penalties` schema (`NLAE-01`, `NLAE-02`, `NLAE-05`).
+- [ ] 08-02: Automated incremental job runner, checkpointing, and CAPTCHA-assisted pause/resume state machine (`NLAE-03`, `NLAE-04`).
+- [ ] 08-03: Coverage & completeness telemetry and jurisdiction/transport/regulatory adapters (`NLAE-06`).
+
 ---
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -195,3 +210,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 5. Typed Knowledge Graph & Offline Lexical Search | 3/3 | Complete | 2026-12-06 |
 | 6. End-to-End Vertical Slice & Acceptance Verification | 0/2 | Ready to execute | - |
 | 7. Interactive Legal Knowledge Graph Explorer & Frontend | 0/3 | Planned | - |
+| 8. Automated National Legal & Regulatory Knowledge Repository (NLAE) | 0/3 | Planned | - |

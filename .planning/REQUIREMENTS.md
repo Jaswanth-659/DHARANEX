@@ -76,6 +76,15 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **HIST-01**: System distinguishes the Main Legal Archive (all judgments/orders/legislation regardless of age, with zero file duplication) from the Historical / Old-Law Archive (repealed legislation and superseded statutory versions) via database relationships and filters.
 - [ ] **HIST-02**: UI and API link judgments to the exact historical statutory version applied at the relevant date, display historical-law indicators and current-vs-historical version comparisons, and preserve independent precedential status.
 
+### Automated National Legal & Regulatory Knowledge Repository (NLAE Expansion)
+
+- [ ] **NLAE-01**: Unified repository taxonomy & binding-authority classification across all Indian legal & regulatory domains (courts, legislation, rules/notifications, circulars/guidance, and mandatory Traffic, Transport & Road Safety).
+- [ ] **NLAE-02**: Jurisdiction-aware and time-aware traffic fine/penalty & state compounding schedule (`traffic_penalties`) distinguishing court-imposed penalties from state-notified compounding fees and never presenting expired fines as current.
+- [ ] **NLAE-03**: Automated incremental acquisition pipeline with conditional ETag/SHA-256 change detection, retry/resume checkpointing, and zero overwriting of historical versions.
+- [ ] **NLAE-04**: Human-in-the-loop CAPTCHA/auth pause-and-resume state machine (`PAUSED_HUMAN_REQUIRED`) that never bypasses access controls and resumes automatically after user verification.
+- [ ] **NLAE-05**: Explicit `ApplicabilityStatus` tracking (`CURRENTLY_APPLICABLE`, `HISTORICAL_SUPERSEDED`, `REPEALED`, `AMENDED`, `NOT_YET_COMMENCED`, `SUPERSEDED_RULE_OR_NOTIFICATION`, `PENDING_OR_UNCERTAIN`).
+- [ ] **NLAE-06**: Coverage & completeness measurement across jurisdiction × domain × document type × date range × language, strictly separating verified coverage from estimated or inaccessible (`COVERAGE_GAP`) coverage.
+
 ---
 
 ## v2 Requirements (Phase 2: Local AI Legal Intelligence)
@@ -168,10 +177,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UI-02 | Phase 7 | Pending |
 | HIST-01 | Phase 7 | Pending |
 | HIST-02 | Phase 7 | Pending |
+| NLAE-01 | Phase 8 | Pending |
+| NLAE-02 | Phase 8 | Pending |
+| NLAE-03 | Phase 8 | Pending |
+| NLAE-04 | Phase 8 | Pending |
+| NLAE-05 | Phase 8 | Pending |
+| NLAE-06 | Phase 8 | Pending |
 
 **Coverage:**
-- v1 requirements: 40 total
-- Mapped to phases: 40
+- v1 requirements: 46 total
+- Mapped to phases: 46
 - Unmapped: 0 ✓
 
 ---
