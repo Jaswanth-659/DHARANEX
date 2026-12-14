@@ -11,11 +11,34 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
-from typing import List, Optional, Tuple
+import sys
+from typing import Any, List, Optional, Tuple
 
 from PIL import Image, ImageOps
 import pypdfium2 as pdfium
-import pytesseract
+
+
+def _import_pytesseract() -> Any:
+    """Import pytesseract, tolerating WDAC-blocked optional pandas DLLs on Windows."""
+    try:
+        import pytesseract as _pt  # type: ignore[import-untyped]
+        return _pt
+    except (ImportError, SystemError, AttributeError):
+        # pytesseract only catches ModuleNotFoundError for optional pandas;
+        # setting sys.modules["pandas"] = None turns a DLL-blocked pandas
+        # import into ModuleNotFoundError without altering site-packages.
+        stale = [k for k in sys.modules if k == "pandas" or k.startswith("pandas.")]
+        saved = {k: sys.modules.pop(k) for k in stale}
+        sys.modules["pandas"] = None  # type: ignore[assignment]
+        try:
+            import pytesseract as _pt  # type: ignore[import-untyped]
+            return _pt
+        finally:
+            sys.modules.pop("pandas", None)
+            sys.modules.update(saved)
+
+
+pytesseract = _import_pytesseract()
 
 
 _WINDOWS_TESSERACT_CANDIDATES = (
