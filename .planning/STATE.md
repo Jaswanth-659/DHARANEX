@@ -48,7 +48,8 @@ Progress: [██████████] 100%
 | 2. National Source Registry & Extensible Adapter Framework | 3/3 | - | - |
 | 3. Canonical Document Modeling & Extraction Engine | 3/3 | - | - |
 | 4. Temporal Legislation & Amendment Engine | 2/2 | - | - |
-| 5. Typed Knowledge Graph & Offline Lexical Search | 3/3 | - | - |
+| 6. End-to-End Vertical Slice & Acceptance Verification | 1/2 | Partial (SLICE-01 & BKUP-01 complete; SLICE-02 deferred per user) | - |
+| 7. Interactive Legal Knowledge Graph Explorer & Frontend | 3/3 | Complete | 2026-12-14 |
 | 6. End-to-End Vertical Slice & Acceptance Verification | 0/2 | - | - |
 
 **Recent Trend:**

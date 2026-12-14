@@ -17,7 +17,7 @@ DHARANEX is an India-first, globally extensible, local-first legal intelligence 
 - [x] **Phase 4: Temporal Legislation & Amendment Engine** - Point-in-time statutory versioning trees, tracking assent/gazette dates, amendment operations (insertions/repeals), and temporal date reconstruction.
 - [x] **Phase 5: Typed Knowledge Graph & Offline Lexical Search** - Embedded SQLite typed node/edge graph with recursive CTE traversals, citation resolution with judicial treatment classifications, and SQLite FTS5 BM25 search.
 - [ ] **Phase 6: End-to-End Vertical Slice & Acceptance Verification** - Complete pipeline validation acquiring, preserving, extracting, versioning, indexing, backing up, and querying a real Supreme Court judgment and an amended Central Act with automated test suites.
-- [ ] **Phase 7: Interactive Legal Knowledge Graph Explorer & Frontend** - Extended typed graph + 1:N `edge_evidence`, local-only `127.0.0.1` FastAPI backend, and offline React/TypeScript force-directed knowledge graph explorer.
+- [x] **Phase 7: Interactive Legal Knowledge Graph Explorer & Frontend** - Extended typed graph + 1:N `edge_evidence`, local-only `127.0.0.1` FastAPI backend, and offline React/TypeScript force-directed knowledge graph explorer.
 - [ ] **Phase 8: Automated National Legal & Regulatory Knowledge Repository (NLAE)** - Unified multi-domain taxonomy, time/jurisdiction-aware traffic penalties, incremental acquisition with CAPTCHA-assisted resume, and coverage telemetry.
 
 ---
@@ -176,9 +176,9 @@ Plans:
 
 Plans:
 
-- [ ] 07-01: Extended graph schema (`NodeType`/`EdgeType`), 1:N `edge_evidence` table, and bounded filtered neighbourhood queries (`GRAPH-03`).
-- [ ] 07-02: Local-only `127.0.0.1` FastAPI backend, Pydantic response models, and API integration tests (`API-01`).
-- [ ] 07-03: React 18 + TypeScript + `react-force-graph-2d` frontend explorer, offline Vite build, and frontend/E2E tests (`UI-01`, `UI-02`).
+- [x] 07-01: Extended graph schema (`NodeType`/`EdgeType`), 1:N `edge_evidence` table, and bounded filtered neighbourhood queries (`GRAPH-03`).
+- [x] 07-02: Local-only `127.0.0.1` FastAPI backend, Pydantic response models, and API integration tests (`API-01`).
+- [x] 07-03: React 18 + TypeScript + `react-force-graph-2d` frontend explorer, offline Vite build, and frontend/E2E tests (`UI-01`, `UI-02`).
 
 ### Phase 8: Automated National Legal & Regulatory Knowledge Repository (NLAE)
 
