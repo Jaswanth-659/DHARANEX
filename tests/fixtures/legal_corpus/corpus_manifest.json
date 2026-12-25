@@ -1,0 +1,11 @@
+{
+  "sci_judgment": {
+    "target_path": "E:\\2030_PROJECTS\\DHARANEX\\tests\\fixtures\\legal_corpus\\sci_judgment.pdf",
+    "source_url": "https://scr.sci.gov.in//scrsearch/tmp/a0e46a4f3647a8516e7cc464d000ae80dc26af8728dc66c91358cabab53768221796533341.pdf",
+    "sha256": "36c3ada60e1042115ce4c6ee7ea9bb0a3e77d4ea965e9d008b74d4bfd6c37d0c",
+    "file_size_bytes": 160724,
+    "collection_method": "HUMAN_ASSISTED_BROWSER_DOWNLOAD",
+    "license_type": "OGDL_INDIA",
+    "acquired_at": "2026-12-06T05:04:19.557037+00:00"
+  }
+}

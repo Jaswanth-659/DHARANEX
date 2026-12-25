@@ -1,0 +1,13 @@
+{
+  "sha256": "1f14218bf87a223108aaf1b2906205a717a2ff071322558df77eefc7936056e4",
+  "file_size_bytes": 116,
+  "mime_type": "text/html",
+  "acquisition_timestamp": "2026-12-05T15:15:51.605554+00:00",
+  "source_url": "https://scr.sci.gov.in/local-import/sample_order.html",
+  "collector_version": "0.1.0",
+  "collection_method": "MANUAL_IMPORT",
+  "license_type": "OGDL_INDIA",
+  "license_terms_url": "https://data.gov.in/open-government-data-license-india",
+  "signature_status": "UNVERIFIED",
+  "signature_evidence": null
+}
